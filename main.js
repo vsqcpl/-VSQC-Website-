@@ -316,11 +316,12 @@
     ui.style.setProperty('--ui', uiO.toFixed(3));
     ui.classList.toggle('is-on', uiO > 0.5);
 
-    // Glass nav follows the page: "Services" while the showcase is pinned, then the
-    // section (About, Achievements … Contact) that crosses the middle of the screen
-    let navKey = p >= 0.5 && p < STEPS + 0.5 ? 'services' : 'home';
-    if (navKey === 'home') {
-      for (const el of navSections) if (el.getBoundingClientRect().top < innerHeight / 2) navKey = el.id;
+    // Nav bubble on the home page: "About" while the About section is on screen
+    // (About has no page of its own), otherwise "Home". Other pages mark their own item.
+    let navKey = 'home';
+    if (aboutEl) {
+      const r = aboutEl.getBoundingClientRect();
+      if (r.top < innerHeight / 2 && r.bottom > innerHeight / 2) navKey = 'about';
     }
     if (navKey !== state.nav && window.VSQC && VSQC.setNav) { state.nav = navKey; VSQC.setNav(navKey); }
 
