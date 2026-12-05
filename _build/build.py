@@ -791,8 +791,9 @@ def build_404():
     </section>
   </main>
 """ + footer()
-    # absolute asset paths so the 404 page also renders under nested URLs
-    html = html.replace('href="styles.css?v=20261120"', 'href="/styles.css?v=20261120"').replace('src="site.js"', 'src="/site.js"')
+    # <base> tag so the 404 page renders under any wrong URL: /repo/ on GitHub Pages, / on a normal domain
+    base_tag = r"""<script>(function(){var p=location.pathname.split('/')[1];var b=/\.github\.io$/.test(location.hostname)&&p?'/'+p+'/':'/';document.write('<base href="'+b+'">');})();</script>"""
+    html = html.replace('<link rel="stylesheet" href="styles.css', base_tag + '\n  <link rel="stylesheet" href="styles.css', 1)
     write("404.html", html)
 
 
