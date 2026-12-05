@@ -303,9 +303,10 @@
     // them — the text comes in right away. With videos on, text follows the video.
     if (getComputedStyle(camera).display === 'none') {
       // Balanced: the old text fades out fully, the page is nearly settled, then the
-      // new text rises in. Touch: counted from finger lift (glide = 850 ms).
+      // new text rises in. Touch: 0.9 s from finger lift — the old text (0.55 s fade)
+      // is fully gone and the glide (0.85 s) has landed, so the two never overlap.
       // Laptop: counted from the scroll's halfway point.
-      fallbackTimer = setTimeout(() => enter(step), window.VSQC && VSQC.lenis ? 350 : 600);
+      fallbackTimer = setTimeout(() => enter(step), window.VSQC && VSQC.lenis ? 350 : 900);
       return;
     }
     stage.goTo(step);
@@ -389,9 +390,19 @@
       if (id !== glideId) return;                       // a newer glide / a new touch took over
       const t = Math.min(1, (now - t0) / ms);
       scrollTo(0, y0 + (y - y0) * ease(t));
-      if (t < 1) requestAnimationFrame(frame); else if (done) done();
+      if (t < 1) requestAnimationFrame(frame);
+      else { glideId++; if (done) done(); }             // finished: the safety below stands down
     };
     requestAnimationFrame(frame);
+    // Safety: if the phone drops animation frames (busy, battery saver), still land on
+    // the target — otherwise the text (already switched) and the page would disagree
+    // and the old service's text would come back.
+    setTimeout(() => {
+      if (id !== glideId) return;
+      glideId++;
+      scrollTo(0, y);
+      if (done) done();
+    }, ms + 250);
   }
 
   /* One scroll gesture = one step. Inside the showcase, wheel / swipe / keys
