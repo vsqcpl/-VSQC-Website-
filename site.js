@@ -15,7 +15,8 @@
 
   /* ---------- 1. Smooth inertial scrolling (wheel only; touch stays native) ---------- */
   let lenis = null;
-  if (window.Lenis && !reduceMotion) {
+  // not on touch screens: phones scroll natively, and Lenis would fight the services snap points
+  if (window.Lenis && !reduceMotion && !matchMedia('(pointer: coarse)').matches) {
     lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);

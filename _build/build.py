@@ -209,7 +209,7 @@ def footer(scripts=""):
 
   <script>window.VSQC_CONFIG = {cfg};</script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="site.js" defer></script>
+  <script src="site.js?v=20261205" defer></script>
   {scripts}
 </body>
 </html>
