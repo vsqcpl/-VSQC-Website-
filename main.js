@@ -302,7 +302,10 @@
     // Videos switched off in CSS (.stage__camera hidden): don't wait for (or download)
     // them — the text comes in right away. With videos on, text follows the video.
     if (getComputedStyle(camera).display === 'none') {
-      fallbackTimer = setTimeout(() => enter(step), 200);   // just enough for the old text to start fading
+      // Balanced: the old text fades out fully, the page is nearly settled, then the
+      // new text rises in. Touch: counted from finger lift (glide = 850 ms).
+      // Laptop: counted from the scroll's halfway point.
+      fallbackTimer = setTimeout(() => enter(step), window.VSQC && VSQC.lenis ? 350 : 600);
       return;
     }
     stage.goTo(step);
