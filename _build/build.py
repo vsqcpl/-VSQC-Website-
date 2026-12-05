@@ -49,7 +49,7 @@ def head(title, desc, preload=""):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Serif:opsz,wdth,wght@8..144,75,400&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
   {preload}
-  <link rel="stylesheet" href="styles.css?v=20261120">
+  <link rel="stylesheet" href="styles.css?v=20261205">
 </head>"""
 
 

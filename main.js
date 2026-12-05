@@ -403,19 +403,22 @@
     if (snapStep(Math.sign(e.deltaY))) { e.preventDefault(); e.stopPropagation(); }
   }, { passive: false, capture: true });
 
-  addEventListener('touchstart', (e) => { snap.touchY = e.touches[0].clientY; snap.used = false; }, { passive: true });
-  addEventListener('touchmove', (e) => {
-    if (snap.touchY === null) return;
-    const dy = snap.touchY - e.touches[0].clientY;
-    const from = nearestStep();
-    if (from === null || reduceMotion.matches) return;
-    const to = from + Math.sign(dy);
-    if (dy && to >= -1 && to <= STEPS - 1) {
-      e.preventDefault();                                 // the showcase owns this swipe
-      if (Math.abs(dy) > 40) snapStep(Math.sign(dy));
-    }
-  }, { passive: false });
-  addEventListener('touchend', () => { snap.touchY = null; }, { passive: true });
+  /* Touch (phones/tablets): the swipe is NOT taken over — real phones cancel a
+     scripted scroll while the finger is still moving, which left the showcase
+     stuck on service 1. Native scrolling drives the steps instead, and one
+     snap point per step (scroll-snap-stop: always) makes every swipe land on
+     the next service. CSS: html.snap-steps in styles.css. */
+  for (let k = 0; k <= STEPS; k++) {
+    const pt = document.createElement('div');
+    pt.className = 'snap-pt';
+    pt.setAttribute('aria-hidden', 'true');
+    pt.style.top = `calc(${k} * 100svh)`;
+    showcase.appendChild(pt);
+  }
+  const coarse = matchMedia('(pointer: coarse)');
+  const setSnap = () => document.documentElement.classList.toggle('snap-steps', coarse.matches && !reduceMotion.matches);
+  setSnap();
+  coarse.addEventListener && coarse.addEventListener('change', setSnap);
 
   addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
