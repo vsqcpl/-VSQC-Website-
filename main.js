@@ -361,10 +361,26 @@
         easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
         onComplete: far ? unlock : undefined,
       });
+    } else if (reduceMotion.matches) {
+      scrollTo(0, y);
+      if (far) unlock();
     } else {
-      scrollTo({ top: y, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-      if (far) addEventListener('scrollend', unlock, { once: true });
+      // touch screens (no Lenis): our own fixed-time glide — the browser's
+      // smooth scroll starts late or not at all on some phones
+      glideTo(y, far ? 1100 : 850, far ? unlock : null);
     }
+  }
+  let glideId = 0;
+  function glideTo(y, ms, done) {
+    const id = ++glideId, y0 = scrollY, t0 = performance.now();
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const frame = (now) => {
+      if (id !== glideId) return;                       // a newer glide / a new touch took over
+      const t = Math.min(1, (now - t0) / ms);
+      scrollTo(0, y0 + (y - y0) * ease(t));
+      if (t < 1) requestAnimationFrame(frame); else if (done) done();
+    };
+    requestAnimationFrame(frame);
   }
 
   /* One scroll gesture = one step. Inside the showcase, wheel / swipe / keys
@@ -403,22 +419,27 @@
     if (snapStep(Math.sign(e.deltaY))) { e.preventDefault(); e.stopPropagation(); }
   }, { passive: false, capture: true });
 
-  /* Touch (phones/tablets): the swipe is NOT taken over — real phones cancel a
-     scripted scroll while the finger is still moving, which left the showcase
-     stuck on service 1. Native scrolling drives the steps instead, and one
-     snap point per step (scroll-snap-stop: always) makes every swipe land on
-     the next service. CSS: html.snap-steps in styles.css. */
-  for (let k = 0; k <= STEPS; k++) {
-    const pt = document.createElement('div');
-    pt.className = 'snap-pt';
-    pt.setAttribute('aria-hidden', 'true');
-    pt.style.top = `calc(${k} * 100svh)`;
-    showcase.appendChild(pt);
-  }
-  const coarse = matchMedia('(pointer: coarse)');
-  const setSnap = () => document.documentElement.classList.toggle('snap-steps', coarse.matches && !reduceMotion.matches);
-  setSnap();
-  coarse.addEventListener && coarse.addEventListener('change', setSnap);
+  /* Touch (phones/tablets): one swipe = exactly one service, however fast the
+     flick. Inside the showcase the native scroll is blocked while the finger
+     moves; when the finger LIFTS, the page glides to the next/previous service.
+     (Starting the glide on lift matters: real phones cancel a scripted scroll
+     while the finger is still moving.) Lenis is off on touch screens (site.js),
+     so the glide is the browser's own smooth scroll. */
+  addEventListener('touchstart', (e) => { snap.touchY = e.touches[0].clientY; snap.used = false; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (snap.touchY === null || reduceMotion.matches) return;
+    const dy = snap.touchY - e.touches[0].clientY;
+    const from = nearestStep();
+    if (from === null || !dy) return;
+    const to = from + Math.sign(dy);
+    if (to >= -1 && to <= STEPS - 1) e.preventDefault();   // the showcase owns this swipe
+  }, { passive: false });
+  addEventListener('touchend', (e) => {
+    if (snap.touchY === null) return;
+    const dy = snap.touchY - e.changedTouches[0].clientY;
+    snap.touchY = null;
+    if (Math.abs(dy) > 30) snapStep(Math.sign(dy));
+  }, { passive: true });
 
   addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;

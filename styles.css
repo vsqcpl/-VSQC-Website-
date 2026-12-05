@@ -1849,8 +1849,8 @@ button:disabled { opacity: 0.5; cursor: wait; }
 .showcase[data-step="2"], .showcase[data-step="7"] { --bg: #d6e9dc; --bg-rgb: 214, 233, 220; }
 .showcase[data-step="4"], .showcase[data-step="6"] { --bg: #d5e1ef; --bg-rgb: 213, 225, 239; }
 .showcase, .showcase .svc { color: var(--ink); }
-.showcase .stage, .showcase .stage__media { background: var(--bg); }
-.showcase[data-ready] .stage,
+.showcase, .showcase .stage, .showcase .stage__media { background: var(--bg); }   /* .showcase too: fills the strip under the stage when a phone hides its address bar */
+.showcase[data-ready], .showcase[data-ready] .stage,
 .showcase[data-ready] .stage__media { transition: background-color 800ms var(--ease-in-out); }
 .showcase .hero__inner, .showcase .svc { transition: color 600ms ease; }
 .showcase[data-theme="light"] .stage__shade { opacity: 0; }
@@ -2093,10 +2093,5 @@ h1 em, h2 em, h3 em, .footer__line em, .svcmenu__title em {
   .wall__grid--featured .tile { min-height: 104px; }
   .wall__grid--featured .tile__logo { height: 54px; }
 }
-
-/* ---------- Phones/tablets: services showcase snaps one service per swipe (main.js adds .snap-pt + html.snap-steps) ---------- */
-.snap-pt { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
-html.snap-steps { scroll-snap-type: y proximity; }
-html.snap-steps .snap-pt { scroll-snap-align: start; scroll-snap-stop: always; }
 /* Phone menu: current item gets the same soft pill ("bubble") as the laptop nav */
 .menu__link[aria-current="page"] { background: rgba(255, 255, 255, 0.1); }
