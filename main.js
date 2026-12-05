@@ -298,8 +298,14 @@
     state.step = step;
     state.shown = null;
     articles.forEach(leave);
-    stage.goTo(step);
     clearTimeout(fallbackTimer);
+    // Videos switched off in CSS (.stage__camera hidden): don't wait for (or download)
+    // them — the text comes in right away. With videos on, text follows the video.
+    if (getComputedStyle(camera).display === 'none') {
+      fallbackTimer = setTimeout(() => enter(step), 200);   // just enough for the old text to start fading
+      return;
+    }
+    stage.goTo(step);
     fallbackTimer = setTimeout(() => enter(step), CONFIG.textFallback);
   }
 
@@ -347,8 +353,10 @@
   function scrollToStep(step) {
     const top = showcase.getBoundingClientRect().top + scrollY;
     const y = top + (step + 1) * stageEl.offsetHeight;
+    const touchGlide = !(window.VSQC && VSQC.lenis) && !reduceMotion.matches;
     const far = state.step === null || Math.abs(step - state.step) > 1;
-    if (far) {
+    // Touch: switch the text the moment the finger lifts (not halfway through the glide)
+    if (far || touchGlide) {
       state.lock = step;
       setStep(step);
       clearTimeout(lockTimer);
@@ -367,7 +375,7 @@
     } else {
       // touch screens (no Lenis): our own fixed-time glide — the browser's
       // smooth scroll starts late or not at all on some phones
-      glideTo(y, far ? 1100 : 850, far ? unlock : null);
+      glideTo(y, far ? 1100 : 850, unlock);
     }
   }
   let glideId = 0;
