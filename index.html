@@ -9,8 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Serif:opsz,wdth,wght@8..144,75,400&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="0-hero.png">
-  <link rel="stylesheet" href="styles.css?v=20261209h">
+  <!-- Videos only on this computer (localhost): the live link (GitHub Pages) is too slow
+       on our network for them, so there the home page shows text only and loads no video. -->
+  <script>
+    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) document.write('<link rel="preload" as="image" href="0-hero.png">');
+    else document.documentElement.classList.add('no-video');
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261210a">
 </head>
 <body class="is-home">
   <a class="skip" href="#content">Skip to content</a>
@@ -47,8 +52,8 @@
       <div class="stage" id="stage">
         <div class="stage__media" aria-hidden="true">
           <div class="stage__camera" id="camera">
-            <img class="stage__poster" src="0-hero.png" alt="">
-            <video class="stage__video" muted playsinline preload="auto" poster="0-hero.png"></video>
+            <img class="stage__poster" src="0-hero.png" alt="" loading="lazy">
+            <video class="stage__video" muted playsinline preload="auto"></video>
             <video class="stage__video" muted playsinline preload="auto"></video>
             <video class="stage__video" muted playsinline preload="auto"></video>
             <video class="stage__video" muted playsinline preload="auto"></video>
