@@ -22,7 +22,7 @@
     transitionRate: 2.2,  // transition clips are 10 s slow morphs → ~4.5 s on screen (faster drops frames = judder)
     catchUpRate: 3.5,     // if the user scrolls on mid-transition, finish it quickly
     snapGap: 220,         // ms of wheel silence that ends one scroll gesture (one gesture = one step)
-    textDelay: 0.3,       // s after a transition starts that the new text slides in
+    textDelay: 0.8,       // s after a transition starts that the new text slides in (after the screen colour has turned)
     startBlend: 0.3,      // tiny blend from a mid-loop frame into a transition's first frame
     crossfade: 0.7,       // backward / multi-step jumps (spec: 0.6–0.8 s)
     textFallback: 6000,   // show text anyway if a video never loads
@@ -492,6 +492,122 @@
   setInterval(() => {
     if (stage.active && stage.front && window.VSQC && VSQC.sampleEdge) VSQC.sampleEdge(stage.front.el, media);
   }, 250);
+
+  /* ---------------------------------------------------------------
+     5b. Canvas picture + live page colour (laptop)
+        The browser shows a <video> through its own colour path, which can
+        differ from the colours a script reads from it (dark navy came out
+        lighter on screen than the page). So the videos are not shown
+        directly: every screen refresh their current frames are drawn into
+        one canvas (crossfades included), and the page colour is read from
+        those same pixels. Page and picture are then always exactly the same
+        colour, also mid-transition while navy turns into a light colour.
+        The text colour (light / dark) follows the picture's brightness, so
+        it flips when the background really changes, not when the scroll does.
+        The tool's small sparkle mark is painted over in the canvas itself.
+     --------------------------------------------------------------- */
+  const desk = matchMedia('(min-width: 821px)');
+  const vids = [...camera.querySelectorAll('video')];
+  const cv = document.createElement('canvas');
+  const ctx = cv.getContext('2d');
+  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  if (ctx && probe) {
+    cv.className = 'stage__canvas';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.width = 1280; cv.height = 720;
+    camera.appendChild(cv);
+    probe.canvas.width = 2; probe.canvas.height = 1;
+    const W = cv.width, H = cv.height;
+    const MARK = { x: 0.91 * W, y: 0.847 * H, r: 72 };   // the sparkle, same spot in every clip
+    let theme = null;
+    /* The clips have ~16 real frames a second and transitions play 2.2× fast,
+       so a navy ↔ light change arrives in visible steps — and the whole page
+       follows it. During transitions each new frame is blended into the
+       picture over ~50 ms (picture and page colour by the same amount, so
+       they stay identical): the steps become one smooth change. */
+    const comp = document.createElement('canvas').getContext('2d');
+    comp.canvas.width = W; comp.canvas.height = H;
+    const TAU = 0.05;                        // s, blend time during transitions
+    let shown = null, lastT = 0;              // page colour as shown (blended)
+
+    const drawFrame = (now) => {
+      requestAnimationFrame(drawFrame);
+      const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0;
+      lastT = now;
+      if (!desk.matches || !stage.active) { shown = null; return; }
+      const layers = [];
+      for (const v of vids) {
+        if (v.readyState < 2 || !v.videoWidth) continue;
+        const a = +getComputedStyle(v).opacity;
+        if (a > 0.003) layers.push({ v, a, z: +v.style.zIndex || 0 });
+      }
+      if (!layers.length) return;            // nothing decoded yet: keep the last picture
+      layers.sort((p, q) => p.z - q.z);
+      try {
+        // colour of the plain background (top-left) and next to the mark,
+        // blended the same way the layers are blended
+        let bg = null, mk = null, fr = null;
+        comp.clearRect(0, 0, W, H);
+        for (const { v, a } of layers) {
+          comp.globalAlpha = a;
+          comp.drawImage(v, 0, 0, W, H);
+          probe.drawImage(v, v.videoWidth * 0.02, v.videoHeight * 0.04, v.videoWidth * 0.03, v.videoHeight * 0.04, 0, 0, 1, 1);
+          probe.drawImage(v, v.videoWidth * 0.955, v.videoHeight * 0.82, v.videoWidth * 0.03, v.videoHeight * 0.04, 1, 0, 1, 1);
+          const d = probe.getImageData(0, 0, 2, 1).data;
+          const b = [d[0], d[1], d[2]], m = [d[4], d[5], d[6]];
+          bg = bg ? bg.map((c, i) => c + (b[i] - c) * a) : b;
+          mk = mk ? mk.map((c, i) => c + (m[i] - c) * a) : m;
+          // framing: 0 = landing (pinned right), 1 = services; the landing → 01
+          // transition glides from one to the other along with its own playback
+          const src = v.getAttribute('src') || '';
+          let ft = 1;
+          if (/clip-1.mp4/.test(src)) ft = 0;
+          else if (/clip-2.mp4/.test(src) && v.duration) { const x = Math.min(1, v.currentTime / v.duration); ft = x * x * (3 - 2 * x); }
+          fr = fr === null ? ft : fr + (ft - fr) * a;
+        }
+        comp.globalAlpha = 1;
+        const mrgb = mk.map(Math.round).join(', ');
+        // cover the sparkle with the colour right next to it
+        const g = comp.createRadialGradient(MARK.x, MARK.y, 0, MARK.x, MARK.y, MARK.r);
+        g.addColorStop(0, `rgb(${mrgb})`); g.addColorStop(0.5, `rgb(${mrgb})`); g.addColorStop(1, `rgba(${mrgb}, 0)`);
+        comp.fillStyle = g;
+        comp.fillRect(MARK.x - MARK.r, MARK.y - MARK.r, MARK.r * 2, MARK.r * 2);
+
+        // blend into what is on screen (transitions) or replace it (loops)
+        const k = stage.transition && shown && dt ? 1 - Math.exp(-dt / TAU) : 1;
+        if (k >= 1) { ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1; }
+        else ctx.globalAlpha = k;
+        ctx.drawImage(comp.canvas, 0, 0);
+        ctx.globalAlpha = 1;
+        shown = shown && k < 1 ? shown.map((c, i) => c + (bg[i] - c) * k) : bg.slice();
+        bg = shown;
+        const rgb = bg.map(Math.round).join(', ');
+
+        const fs = fr.toFixed(4);
+        if (fs !== camera._f) { camera._f = fs; camera.style.setProperty('--f', fs); }
+        if (rgb !== showcase._live) {
+          showcase._live = rgb;
+          showcase.style.setProperty('--bg', `rgb(${rgb})`);
+          showcase.style.setProperty('--bg-rgb', rgb);
+          const lum = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255;
+          const next = theme === 'dark' ? (lum > 0.5 ? 'light' : 'dark') : (lum < 0.42 ? 'dark' : 'light');
+          if (next !== theme) { theme = next; showcase.dataset.theme = next; }
+        }
+        if (!showcase.hasAttribute('data-live')) showcase.setAttribute('data-live', '');
+      } catch (e) {
+        // canvas blocked for some reason: fall back to showing the videos themselves
+        showcase.removeAttribute('data-live');
+      }
+    };
+    requestAnimationFrame(drawFrame);
+    desk.addEventListener('change', () => {
+      if (desk.matches) return;
+      showcase.removeAttribute('data-live');
+      ['--bg', '--bg-rgb'].forEach((p) => showcase.style.removeProperty(p));
+      camera.style.removeProperty('--f'); camera._f = null;
+      showcase._live = null; theme = null;
+    });
+  }
 
   /* ---------------------------------------------------------------
      6. Visibility + start-up (nav, menu and smooth scroll live in site.js)

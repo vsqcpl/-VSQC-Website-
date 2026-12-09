@@ -418,7 +418,8 @@
     const step = p < 0.5 ? -1 : Math.min(n - 1, Math.floor(p - 0.5));
     /* light: hero, 02, 04, 06 and 07 (Health & Safety, green) */
     const theme = step === -1 || step % 2 === 1 || step === n - 1 ? 'light' : 'dark';
-    if (show.dataset.theme !== theme) show.dataset.theme = theme;
+    /* laptop home: main.js sets the theme from the video's real colour (data-live) */
+    if (!show.hasAttribute('data-live') && show.dataset.theme !== theme) show.dataset.theme = theme;
     if (show.dataset.step !== String(step + 1)) show.dataset.step = step + 1;   /* 0 = hero, 1 = service 01 … */
   };
   tick();

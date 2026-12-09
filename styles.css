@@ -1873,9 +1873,64 @@ button:disabled { opacity: 0.5; cursor: wait; }
 /* ---------- Animation videos: hidden for now ----------
    The videos are kept (repo + C:\Users\sanum\VSQC-animation-videos).
    Delete this block to bring them back. */
-.stage__camera, .stage__shade, .phero__camera, .bp-stage { display: none !important; }
-/* phones: no empty video space while the videos are hidden (delete this together with the line above) */
+.phero__camera, .bp-stage { display: none !important; }
+
+/* ---------- Home page videos (island set, Dec 2026): laptop ----------
+   The page is painted in the picture's own colour (main.js "5b" draws the
+   videos into .stage__canvas and reads the colour from it), so the frame's
+   edges are invisible and the frame can be big: the island (which fills
+   36%–98% of every clip's width, centre at 67%) sits at 74% of the screen
+   width on services; the landing clip is pinned to the right edge (--f).
+   Only a thin fade at the frame's very edges (for clouds that touch them);
+   nothing fades the island itself. */
+@media (min-width: 821px) {
+  /* --f: 0 = landing framing, 1 = service framing. main.js sets it every frame
+     from the clip on screen (it glides along with the landing → 01 transition) */
+  .stage__camera { inset: var(--bar-end) 0 0 0; -webkit-mask-image: none; mask-image: none; --f: 1; }
+  .showcase[data-step="0"] .stage__camera { --f: 0; }
+  .stage__poster, .stage__video, .stage__canvas {
+    /* landing: the clip's clouds are cut on its right side, so the frame is
+       pinned to the screen's right edge (no fade there), a bit bigger.
+       services: island centre at 74% of the screen width. */
+    --wh: min(74cqw, 96cqh * 16 / 9);
+    --ws: min(68cqw, 96cqh * 16 / 9);
+    --w: calc(var(--ws) + (var(--wh) - var(--ws)) * (1 - var(--f)));
+    width: var(--w); height: auto; aspect-ratio: 16 / 9;
+    left: calc((100cqw - var(--wh)) * (1 - var(--f)) + (74cqw - var(--ws) * 0.67) * var(--f));
+    top: 50%; transform: translateY(-50%);
+    --mr: calc(100% - 2.5% * var(--f));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 var(--mr), transparent), linear-gradient(180deg, transparent, #000 5%, #000 91%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 var(--mr), transparent), linear-gradient(180deg, transparent, #000 5%, #000 91%, transparent);
+    mask-composite: intersect;
+  }
+  /* the canvas sits on top; until main.js has drawn into it, the videos show */
+  .stage__canvas { position: absolute; z-index: 2147483000; pointer-events: none; display: none; }
+  .showcase[data-live] .stage__canvas { display: block; }
+  /* hidden but still playing (filter, not opacity: main.js reads their opacity for crossfades) */
+  .showcase[data-live] .stage__video { filter: opacity(0); }
+  /* the cover picture is only for before the first video plays: hidden after,
+     or its white would show through the videos' soft edges */
+  .stage__camera:has(.stage__video.is-visible) .stage__poster { opacity: 0; }
+  .stage__poster { filter: brightness(1.024); }
+  /* Page colour comes from the picture every frame: no fade of its own, or it
+     would trail behind the picture. Text colour flips with the picture's
+     brightness (main.js), with a short fade. */
+  .showcase[data-live], .showcase[data-live] .stage, .showcase[data-live] .stage__media { transition: none; }
+  .showcase[data-live] .hero__inner, .showcase[data-live] .svc { transition: color 450ms ease; }
+  /* the dark-screen shade and its grain were for full-width videos behind the
+     text; here the page already is the picture's colour, and the grain showed
+     as faint stripes when it faded in */
+  .stage__shade { display: none; }
+  /* text column a touch narrower so the bigger island never touches the heading */
+  .hero__inner { max-width: min(42rem, 43vw); }
+  @media (min-height: 561px) { .hero__title { font-size: clamp(2.6rem, 4.6vw, 5.2rem); } }
+  .svc-stack { width: min(35rem, 38vw); }
+}
+
+/* phones: videos still hidden for now, no empty video space */
 @media (max-width: 820px) {
+  .stage__camera, .stage__shade { display: none !important; }
   :root { --media-h: 0px; } .phero, .hero { align-items: center; }
   /* same as laptop: hero label shown, service text centred on screen */
   .hero__eyebrow { display: block; margin-bottom: 1.1rem; }
