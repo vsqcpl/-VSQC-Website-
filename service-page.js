@@ -60,6 +60,7 @@
     const ctx = seal.getContext('2d');
     let W = 0, H = 0, dpr = 1, parts = [], formed = false, visible = false, raf = 0;
     const mouse = { x: -1e4, y: -1e4 };
+    const shape = seal.dataset.seal || 'seal';   // 'seal' (tick) or 'leaf'
 
     // Trace the seal (ring + tick) on a hidden canvas and keep a point wherever it is painted
     function targets(size) {
@@ -69,12 +70,92 @@
       const m = size / 2;
       g.strokeStyle = '#fff';
       g.lineCap = g.lineJoin = 'round';
-      g.lineWidth = size * 0.045;
-      g.beginPath(); g.arc(m, m, size * 0.4, 0, Math.PI * 2); g.stroke();
-      g.lineWidth = size * 0.012;
-      g.beginPath(); g.arc(m, m, size * 0.31, 0, Math.PI * 2); g.stroke();
-      g.lineWidth = size * 0.07;
-      g.beginPath(); g.moveTo(size * 0.33, size * 0.52); g.lineTo(size * 0.45, size * 0.63); g.lineTo(size * 0.68, size * 0.38); g.stroke();
+      const S = (v) => size * v;
+      if (shape === 'leaf') {
+        // a leaf inside a thin ring: outline, mid-rib and veins
+        g.lineWidth = S(0.012);
+        g.beginPath(); g.arc(m, m, S(0.44), 0, Math.PI * 2); g.stroke();
+        g.lineWidth = S(0.045);
+        g.beginPath();
+        g.moveTo(S(0.27), S(0.75));
+        g.bezierCurveTo(S(0.2), S(0.45), S(0.42), S(0.24), S(0.76), S(0.22));
+        g.bezierCurveTo(S(0.78), S(0.56), S(0.56), S(0.78), S(0.27), S(0.75));
+        g.stroke();
+        g.lineWidth = S(0.03);
+        g.beginPath(); g.moveTo(S(0.2), S(0.82)); g.quadraticCurveTo(S(0.45), S(0.55), S(0.7), S(0.29)); g.stroke();
+        g.lineWidth = S(0.018);
+        [[0.4, 0.62, 0.35, 0.45], [0.5, 0.5, 0.47, 0.34], [0.6, 0.4, 0.6, 0.27], [0.4, 0.62, 0.56, 0.67], [0.5, 0.5, 0.66, 0.55], [0.6, 0.4, 0.73, 0.42]]
+          .forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(S(a), S(b)); g.lineTo(S(c), S(d)); g.stroke(); });
+      } else if (shape === 'helmet') {
+        // safety helmet inside a thin ring: dome, centre ridge and brim
+        g.lineWidth = S(0.012);
+        g.beginPath(); g.arc(m, m, S(0.44), 0, Math.PI * 2); g.stroke();
+        g.lineWidth = S(0.045);
+        g.beginPath(); g.moveTo(S(0.28), S(0.6)); g.bezierCurveTo(S(0.28), S(0.38), S(0.38), S(0.28), S(0.5), S(0.28)); g.bezierCurveTo(S(0.62), S(0.28), S(0.72), S(0.38), S(0.72), S(0.6)); g.stroke();
+        g.lineWidth = S(0.03);
+        g.beginPath(); g.moveTo(S(0.5), S(0.28)); g.lineTo(S(0.5), S(0.6)); g.stroke();
+        g.beginPath(); g.moveTo(S(0.42), S(0.31)); g.lineTo(S(0.42), S(0.6)); g.moveTo(S(0.58), S(0.31)); g.lineTo(S(0.58), S(0.6)); g.stroke();
+        g.lineWidth = S(0.05);
+        g.beginPath(); g.moveTo(S(0.2), S(0.64)); g.lineTo(S(0.8), S(0.64)); g.stroke();
+      } else if (shape === 'lock') {
+        // padlock inside a thin ring: open-ready shackle, body and keyhole
+        g.lineWidth = S(0.012);
+        g.beginPath(); g.arc(m, m, S(0.44), 0, Math.PI * 2); g.stroke();
+        g.lineWidth = S(0.05);
+        g.beginPath(); g.moveTo(S(0.36), S(0.47)); g.lineTo(S(0.36), S(0.36)); g.arc(S(0.5), S(0.36), S(0.14), Math.PI, 0); g.lineTo(S(0.64), S(0.47)); g.stroke();
+        g.lineWidth = S(0.04);
+        g.beginPath(); g.moveTo(S(0.32), S(0.47)); g.lineTo(S(0.68), S(0.47)); g.lineTo(S(0.68), S(0.74)); g.lineTo(S(0.32), S(0.74)); g.closePath(); g.stroke();
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(S(0.5), S(0.57), S(0.035), 0, Math.PI * 2); g.fill();
+        g.lineWidth = S(0.03);
+        g.beginPath(); g.moveTo(S(0.5), S(0.58)); g.lineTo(S(0.5), S(0.66)); g.stroke();
+      } else if (shape === 'chart') {
+        // live dashboard inside a thin ring: rising bars, a trend line and its peak point
+        g.lineWidth = S(0.012);
+        g.beginPath(); g.arc(m, m, S(0.44), 0, Math.PI * 2); g.stroke();
+        g.lineWidth = S(0.016);
+        g.beginPath(); g.moveTo(S(0.24), S(0.72)); g.lineTo(S(0.78), S(0.72)); g.stroke();
+        g.lineWidth = S(0.055);
+        [[0.3, 0.62], [0.42, 0.54], [0.54, 0.58], [0.66, 0.44]].forEach(([x, top]) => { g.beginPath(); g.moveTo(S(x), S(0.7)); g.lineTo(S(x), S(top)); g.stroke(); });
+        g.lineWidth = S(0.024);
+        g.beginPath(); g.moveTo(S(0.26), S(0.48)); g.lineTo(S(0.4), S(0.4)); g.lineTo(S(0.52), S(0.44)); g.lineTo(S(0.72), S(0.27)); g.stroke();
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(S(0.72), S(0.27), S(0.035), 0, Math.PI * 2); g.fill();
+      } else if (shape === 'cap') {
+        // graduation cap inside a thin ring: board, cap band, tassel
+        g.lineWidth = S(0.012);
+        g.beginPath(); g.arc(m, m, S(0.44), 0, Math.PI * 2); g.stroke();
+        g.lineWidth = S(0.04);
+        g.beginPath(); g.moveTo(S(0.5), S(0.26)); g.lineTo(S(0.84), S(0.42)); g.lineTo(S(0.5), S(0.58)); g.lineTo(S(0.16), S(0.42)); g.closePath(); g.stroke();
+        g.beginPath(); g.moveTo(S(0.3), S(0.5)); g.lineTo(S(0.3), S(0.66)); g.quadraticCurveTo(S(0.5), S(0.78), S(0.7), S(0.66)); g.lineTo(S(0.7), S(0.5)); g.stroke();
+        g.lineWidth = S(0.022);
+        g.beginPath(); g.moveTo(S(0.5), S(0.42)); g.lineTo(S(0.8), S(0.46)); g.lineTo(S(0.8), S(0.66)); g.stroke();
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(S(0.8), S(0.69), S(0.03), 0, Math.PI * 2); g.fill();
+      } else if (shape === 'network') {
+        // supply network: a hub joined to six partner nodes, partners linked in a ring
+        const hub = [0.5, 0.5];
+        const nodes = [...Array(6)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [0.5 + Math.cos(a) * 0.34, 0.5 + Math.sin(a) * 0.34]; });
+        g.lineWidth = S(0.014);
+        nodes.forEach((n, i) => {
+          const nx = nodes[(i + 1) % 6];
+          g.beginPath(); g.moveTo(S(n[0]), S(n[1])); g.lineTo(S(nx[0]), S(nx[1])); g.stroke();
+        });
+        g.lineWidth = S(0.022);
+        nodes.forEach((n) => { g.beginPath(); g.moveTo(S(hub[0]), S(hub[1])); g.lineTo(S(n[0]), S(n[1])); g.stroke(); });
+        g.fillStyle = '#fff';
+        nodes.forEach((n) => { g.beginPath(); g.arc(S(n[0]), S(n[1]), S(0.05), 0, Math.PI * 2); g.fill(); });
+        g.lineWidth = S(0.03);
+        g.beginPath(); g.arc(S(hub[0]), S(hub[1]), S(0.1), 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(S(hub[0]), S(hub[1]), S(0.035), 0, Math.PI * 2); g.fill();
+      } else {
+        g.lineWidth = S(0.045);
+        g.beginPath(); g.arc(m, m, S(0.4), 0, Math.PI * 2); g.stroke();
+        g.lineWidth = S(0.012);
+        g.beginPath(); g.arc(m, m, S(0.31), 0, Math.PI * 2); g.stroke();
+        g.lineWidth = S(0.07);
+        g.beginPath(); g.moveTo(S(0.33), S(0.52)); g.lineTo(S(0.45), S(0.63)); g.lineTo(S(0.68), S(0.38)); g.stroke();
+      }
       const data = g.getImageData(0, 0, size, size).data;
       const gap = Math.max(5, Math.round(size / 52));
       const pts = [];
@@ -147,5 +228,255 @@
     } else {
       visible = formed = true; run();
     }
+  }
+
+  /* ---------- 4. Tabs (ESG journey) ---------- */
+  document.querySelectorAll('[data-tabs]').forEach((list) => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const show = (tab, focus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.classList.toggle('is-on', on);
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t));
+      t.addEventListener('keydown', (e) => {
+        const k = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (k) { e.preventDefault(); show(tabs[(i + k + tabs.length) % tabs.length], true); }
+      });
+    });
+    show(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]);
+  });
+
+  /* ---------- 6. Expanding rows (Training "8 ways we help"): one open at a time, light follows the pointer ---------- */
+  document.querySelectorAll('[data-rows]').forEach((list) => {
+    const rows = [...list.querySelectorAll('.tr-row')];
+    const set = (row, open) => {
+      row.classList.toggle('is-open', open);
+      row.querySelector('.tr-row__head').setAttribute('aria-expanded', String(open));
+    };
+    rows.forEach((row) => {
+      set(row, row.querySelector('.tr-row__head').getAttribute('aria-expanded') === 'true');
+      row.querySelector('.tr-row__head').addEventListener('click', () => {
+        const open = !row.classList.contains('is-open');
+        rows.forEach((r) => set(r, r === row ? open : false));
+      });
+    });
+    list.addEventListener('pointermove', (e) => {
+      const r = list.getBoundingClientRect();
+      list.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      list.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+    list.addEventListener('pointerleave', () => list.style.setProperty('--my', '-400px'));
+  });
+
+  /* ---------- 9. Highlighter: key phrases (<mark class="hl">) get marked as they scroll into view ---------- */
+  const marks = [...document.querySelectorAll('mark.hl')];
+  if (marks.length) {
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      marks.forEach((m) => m.classList.add('is-on'));
+    } else {
+      const hlIO = new IntersectionObserver((entries) => {
+        entries.filter((e) => e.isIntersecting).forEach((e) => {
+          hlIO.unobserve(e.target);
+          // phrases in the same paragraph are marked one after another, like a pen moving along
+          const siblings = [...e.target.parentElement.querySelectorAll('mark.hl')];
+          const base = e.target.closest('.hero-in') ? 900 : 250;   // hero: wait for its entrance animation
+          setTimeout(() => e.target.classList.add('is-on'), base + siblings.indexOf(e.target) * 650);
+        });
+      }, { threshold: 0.5, rootMargin: '0px 0px -10% 0px' });
+      marks.forEach((m) => hlIO.observe(m));
+    }
+  }
+
+  /* ---------- 10. Safe / Green board (HSE): light follows the pointer; the big words fill when in view ---------- */
+  const eh = document.querySelector('[data-eh]');
+  if (eh) {
+    eh.querySelectorAll('.eh-half').forEach((half) => {
+      half.addEventListener('pointermove', (e) => {
+        const r = half.getBoundingClientRect();
+        half.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        half.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+      half.addEventListener('pointerleave', () => half.style.setProperty('--my', '-300px'));
+    });
+    if ('IntersectionObserver' in window) {
+      const ehIO = new IntersectionObserver((en) => { if (en[0].isIntersecting) { setTimeout(() => eh.classList.add('is-in'), 300); ehIO.disconnect(); } }, { threshold: 0.3 });
+      ehIO.observe(eh);
+    } else eh.classList.add('is-in');
+  }
+
+  /* ---------- 11. Inspection checklist (HSE): rows tick in order as they scroll in; score fills; stamp lands ---------- */
+  const ck = document.querySelector('[data-ck]');
+  if (ck) {
+    const rows = [...ck.querySelectorAll('.ck__row')];
+    const nEl = ck.querySelector('.ck__n');
+    const bar = ck.querySelector('.ck__bar');
+    let done = 0, busy = false;
+    const pending = [];
+    const tick = (row) => {
+      row.classList.add('is-checked');
+      done += 1;
+      if (nEl) nEl.textContent = done;
+      if (bar) bar.style.setProperty('--p', done / rows.length);
+      if (done === rows.length) setTimeout(() => ck.classList.add('is-done'), 500);
+    };
+    const pump = () => {
+      if (busy || !pending.length) return;
+      busy = true;
+      tick(pending.shift());
+      setTimeout(() => { busy = false; pump(); }, 260);
+    };
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      rows.forEach(tick);
+    } else {
+      const ckIO = new IntersectionObserver((entries) => {
+        entries.filter((e) => e.isIntersecting).forEach((e) => {
+          ckIO.unobserve(e.target);
+          pending.push(e.target);
+          pending.sort((a, b) => rows.indexOf(a) - rows.indexOf(b));
+        });
+        pump();
+      }, { threshold: 0.6, rootMargin: '0px 0px -10% 0px' });
+      rows.forEach((r) => ckIO.observe(r));
+    }
+  }
+
+  /* ---------- 8. Vault (InfoSec): each card unlocks as it scrolls in, its title decrypts ---------- */
+  const vault = document.querySelector('[data-vault]');
+  if (vault) {
+    const cards = [...vault.querySelectorAll('.vault__card')];
+    const glyphs = 'ABCDEF0123456789#$%&@<>/\\{}[]=+*';
+    const decrypt = (el, done) => {
+      const text = el.textContent;
+      const span = document.createElement('span');
+      span.className = 'is-scramble';
+      el.textContent = '';
+      el.appendChild(span);
+      const total = 26;   // frames (about 0.9 s)
+      let f = 0;
+      const step = () => {
+        f++;
+        const keep = Math.floor((f / total) * text.length);   // letters already "decoded"
+        let out = text.slice(0, keep);
+        for (let i = keep; i < text.length; i++) out += text[i] === ' ' ? ' ' : glyphs[(Math.random() * glyphs.length) | 0];
+        span.textContent = out;
+        if (f < total) setTimeout(step, 34);
+        else { el.textContent = text; done(); }
+      };
+      step();
+    };
+    const open = (card, delay) => setTimeout(() => {
+      const h = card.querySelector('[data-decrypt]');
+      if (reduceMotion || !h) { card.classList.add('is-open'); return; }
+      decrypt(h, () => card.classList.add('is-open'));
+    }, delay);
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      cards.forEach((c) => c.classList.add('is-open'));
+    } else {
+      let queue = 0;
+      const io = new IntersectionObserver((entries) => {
+        entries.filter((e) => e.isIntersecting).forEach((e) => {
+          io.unobserve(e.target);
+          open(e.target, (queue++) * 160);
+          setTimeout(() => { queue = Math.max(0, queue - 1); }, 400);
+        });
+      }, { threshold: 0.45 });
+      cards.forEach((c) => io.observe(c));
+    }
+  }
+
+  /* ---------- 7. Sideways strip (Training "8 ways we help") ----------
+     The section is made tall; while it passes, the strip slides left.
+     The card nearest the middle of the screen is "in focus". Phones swipe instead (CSS). */
+  const hs = document.querySelector('[data-hscroll]');
+  if (hs) {
+    const track = hs.querySelector('.hs__track');
+    const bar = hs.querySelector('.hs__bar');
+    const cards = [...track.children];
+    const wide = matchMedia('(min-width: 821px)');
+    let dist = 0, ticking = false;
+    const count = hs.querySelector('.hs__count');
+    const sticky = hs.querySelector('.hs__sticky');
+    const pad = (n) => String(n).padStart(2, '0');
+    const focus = () => {
+      const box = sticky.getBoundingClientRect();
+      const mid = box.left + box.width / 2;
+      let best = 0, bestD = Infinity;
+      cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bestD) { bestD = d; best = i; } });
+      cards.forEach((c, i) => c.classList.toggle('is-focus', i === best));
+      if (count) count.textContent = `${pad(best + 1)} / ${pad(cards.length)}`;
+      hs.classList.toggle('is-end', best === cards.length - 1);
+    };
+    const draw = () => {
+      ticking = false;
+      if (!wide.matches || reduceMotion) { focus(); return; }
+      const r = hs.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (hs.offsetHeight - innerHeight || 1)));
+      track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px, 0, 0)`;
+      bar.style.setProperty('--p', p.toFixed(3));
+      focus();
+    };
+    const size = () => {
+      if (!wide.matches || reduceMotion) { hs.style.height = ''; track.style.transform = ''; draw(); return; }
+      track.style.transform = '';
+      dist = Math.max(0, track.scrollWidth - sticky.clientWidth);   // track padding lets the first and last card sit in the centre
+      hs.style.height = `${innerHeight + dist}px`;   // one pixel of scroll = one pixel sideways
+      draw();
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
+    track.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', size);
+    wide.addEventListener('change', size);
+    size();
+  }
+
+  /* ---------- 5. Training catalogue: subject chips + search ---------- */
+  const tc = document.querySelector('[data-tc]');
+  if (tc) {
+    const chips = [...tc.querySelectorAll('.tc-chip')];
+    const groups = [...tc.querySelectorAll('.tc-group')];
+    const input = tc.querySelector('[data-tc-search]');
+    const empty = tc.querySelector('[data-tc-empty]');
+    const items = groups.flatMap((g) => [...g.querySelectorAll('li')]);
+    // "ISO 9001", "ISO9001" and "9001:2026" should all match a tile
+    items.forEach((li) => {
+      const parts = [...li.children].map((c) => c.textContent).join(' ').toLowerCase();
+      li.dataset.text = `${parts} ${parts.replace(/\s+/g, '')}`;
+    });
+    let cat = 'all';
+    const apply = () => {
+      const q = (input.value || '').trim().toLowerCase();
+      let shown = 0;
+      groups.forEach((g) => {
+        const inCat = q || cat === 'all' || g.dataset.cat === cat;   // a search looks across every subject
+        let n = 0;
+        g.querySelectorAll('li').forEach((li) => {
+          const ok = inCat && (!q || li.dataset.text.includes(q));
+          li.hidden = !ok;
+          if (ok) n++;
+        });
+        g.hidden = n === 0;
+        shown += n;
+      });
+      empty.hidden = shown > 0;
+      tc.classList.remove('is-filtering'); void tc.offsetWidth; tc.classList.add('is-filtering');
+    };
+    chips.forEach((c) => c.addEventListener('click', () => {
+      cat = c.dataset.cat;
+      chips.forEach((x) => x.setAttribute('aria-selected', String(x === c)));
+      if (input.value) input.value = '';
+      apply();
+    }));
+    input.addEventListener('input', () => {
+      if (input.value.trim()) chips.forEach((x) => x.setAttribute('aria-selected', String(x.dataset.cat === 'all')));
+      if (input.value.trim()) cat = 'all';
+      apply();
+    });
   }
 })();

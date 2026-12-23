@@ -28,6 +28,18 @@
     textFallback: 6000,   // show text anyway if a video never loads
   };
 
+  /* TEMP preview: play only the moving part of new Flow transitions.
+     hold = no matching new loop yet → stay on the transition's last frame. */
+  const TRIM = {   // all transitions ≈ 2.0 s on screen
+    2:  { start: 0.0, end: 5.3, rate: 2.5 },
+    4:  { start: 0.0, end: 5.0, rate: 2.5 },
+    6:  { start: 0.2, end: 6.2, rate: 3.0 },
+    8:  { start: 0.0, end: 5.0, rate: 2.5 },
+    10: { start: 0.1, end: 6.0, rate: 2.9 },
+    12: { start: 0.0, end: 5.1, rate: 2.5 },
+    14: { start: 0.1, end: 5.2, rate: 2.5 },
+  };
+
   const clipSrc = (n) => `clip-${n}.mp4`;
   const loopClipFor = (step) => (step < 0 ? 1 : 3 + step * 2);
   const transitionClipFor = (step) => 2 + step * 2; // transition INTO `step`
@@ -147,7 +159,13 @@
       await this.ready(layer, true);
       if (this.transition !== t || token !== this.token) return;
 
-      v.playbackRate = CONFIG.transitionRate;
+      const trim = TRIM[transitionClipFor(step)];
+      if (trim) {
+        v.currentTime = trim.start;
+        await Promise.race([once(v, 'seeked'), wait(1500)]);
+        if (this.transition !== t || token !== this.token) return;
+      }
+      v.playbackRate = trim ? trim.rate : CONFIG.transitionRate;
 
       // A loop clip only matches the transition's first frame at its own start/end.
       // Mid-loop, blend for a fraction of a second so the hand-off stays invisible.
@@ -157,11 +175,20 @@
         const pos = out.currentTime % out.duration;
         if (pos > 0.2 && out.duration - pos > 0.2) blend = CONFIG.startBlend;
       }
+      if (trim && trim.blendIn) blend = trim.blendIn;
       this.reveal(layer, blend);
       if (this.active) play(v);
 
+      // Second half (if any): load it and park it on its first used frame
+      const nx = trim && trim.next;
+      const l2 = nx ? this.layerFor(nx.clip, [layer]) : null;
+      if (l2) {
+        l2.el.loop = false;
+        this.ready(l2).then(() => { l2.el.pause(); l2.el.currentTime = nx.start; });
+      }
+
       // Preload the loop we will cut to
-      this.layerFor(loopClipFor(step), [layer]);
+      this.layerFor(loopClipFor(step), l2 ? [layer, l2] : [layer]);
 
       // Text slides in alongside the video instead of waiting for it to finish
       setTimeout(() => {
@@ -174,9 +201,40 @@
         this.current = step;
         if (t.queued !== null) { this.playTransition(t.queued, true); return; }
         if (!t.cued) this.onArrive(step);
+        if (trim && trim.hold) return;
         this.cutToLoop(step);
       };
-      v.addEventListener('ended', onEnded, { once: true });
+      if (trim) {
+        let half2 = false, done = false;
+        // checked every frame AND on the videos' own time events (frames can be throttled)
+        const tick = () => {
+          if (done || this.transition !== t) { done = true; return; }
+          const cur = half2 ? l2.el : v;
+          const end = half2 ? nx.end : trim.end;
+          if (cur.currentTime >= end || cur.ended) {
+            if (l2 && !half2) {               // join mid-spin: first half keeps spinning under a short fade
+              half2 = true;
+              l2.el.playbackRate = nx.rate;
+              t.layer = l2;
+              this.reveal(l2, nx.fade);
+              if (this.active) play(l2.el);
+              return;
+            }
+            done = true;
+            cur.pause(); onEnded();
+          }
+        };
+        const loop = () => { tick(); if (!done) requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+        [v, l2 && l2.el].forEach((el) => {
+          if (!el) return;
+          el.addEventListener('timeupdate', tick);
+          el.addEventListener('ended', tick);
+          setTimeout(() => { el.removeEventListener('timeupdate', tick); el.removeEventListener('ended', tick); }, 15000);
+        });
+      } else {
+        v.addEventListener('ended', onEnded, { once: true });
+      }
     }
 
     /* Transition finished: its last frame == the loop's first frame → hard cut. */
@@ -490,6 +548,7 @@
      --------------------------------------------------------------- */
   const media = stageEl.querySelector('.stage__media');
   setInterval(() => {
+    if (showcase.hasAttribute('data-live')) return;   // laptop: the page already is the picture's colour
     if (stage.active && stage.front && window.VSQC && VSQC.sampleEdge) VSQC.sampleEdge(stage.front.el, media);
   }, 250);
 
@@ -510,15 +569,64 @@
   const vids = [...camera.querySelectorAll('video')];
   const cv = document.createElement('canvas');
   const ctx = cv.getContext('2d');
-  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  // Colours are read from a tiny 2×1 copy of the finished picture: reading a
+  // whole video frame back from the graphics card every refresh (what this did
+  // before) was so heavy that videos started late and played jerky.
+  const probe = document.createElement('canvas').getContext('2d');
   if (ctx && probe) {
     cv.className = 'stage__canvas';
     cv.setAttribute('aria-hidden', 'true');
     cv.width = 1280; cv.height = 720;
     camera.appendChild(cv);
     probe.canvas.width = 2; probe.canvas.height = 1;
+    probe.imageSmoothingQuality = 'low';
     const W = cv.width, H = cv.height;
-    const MARK = { x: 0.91 * W, y: 0.847 * H, r: 72 };   // the sparkle, same spot in every clip
+    const MARK = { x: 0.91 * W, y: 0.847 * H, r: 72 };   // the sparkle, same spot in every old clip
+    const NEW_CLIPS = new Set([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); // TEMP: new Flow clips installed so far
+    const NEW_MARK = { x: 0.904 * W, y: 0.826 * H, r: 34, off: 52, dy: -12 };
+    const patch = document.createElement('canvas').getContext('2d');
+    patch.canvas.width = patch.canvas.height = NEW_MARK.r * 2;
+    const patchMask = patch.createRadialGradient(NEW_MARK.r, NEW_MARK.r, 0, NEW_MARK.r, NEW_MARK.r, NEW_MARK.r);
+    patchMask.addColorStop(0, 'rgba(0,0,0,1)'); patchMask.addColorStop(0.55, 'rgba(0,0,0,1)'); patchMask.addColorStop(1, 'rgba(0,0,0,0)');
+    /* Same platform size in every service (the size of 06 Training / 07 Supply).
+       Each loop clip's platform was measured (width, centre x, bottom y, as parts
+       of the frame) and is scaled + moved to one target box; a transition glides
+       from its start loop's box to its end loop's box along with its playback. */
+    const SIZE = { w: 0.69, right: 0.955, by: 0.857 };   // platform width, its right end, its bottom
+    const PLAT = {
+      // [width, centre x, bottom y, right end] of the platform in each clip
+      3: [0.775, 0.6075, 0.894, 0.9945], 5: [0.748, 0.621, 0.900, 0.9984], 7: [0.773, 0.6085, 0.894, 0.9953],
+      9: [0.772, 0.609, 0.894, 0.9945], 11: [0.795, 0.5975, 0.892, 0.9992], 13: [0.673, 0.6475, 0.844, 0.9883], 15: [0.711, 0.6215, 0.869, 0.9836],
+    };
+    const fitOf = (n) => {
+      const p = PLAT[n];
+      if (!p) return { s: 1, dx: 0, dy: 0 };
+      const s = SIZE.w / p[0];
+      // every platform ends at the same spot, clear of the page's fade on the far right
+      return { s, dx: SIZE.right - p[3] * s, dy: SIZE.by - p[2] * s };
+    };
+    const fitFor = (n, v) => {
+      if (n % 2 || !n) return fitOf(n);
+      const a = fitOf(n - 1), b = fitOf(n + 1), tr = TRIM[n];
+      const t0 = tr ? tr.start : 0, t1 = tr ? tr.end : (v.duration || 1);
+      let x = clamp((v.currentTime - t0) / (t1 - t0), 0, 1); x = x * x * (3 - 2 * x);
+      return { s: a.s + (b.s - a.s) * x, dx: a.dx + (b.dx - a.dx) * x, dy: a.dy + (b.dy - a.dy) * x };
+    };
+    const mk = () => { const c = document.createElement('canvas').getContext('2d'); c.canvas.width = W; c.canvas.height = H; return c; };
+    const lay = mk(), box = mk(), edge = mk();
+    // the clip's empty left edge (no buildings there), squeezed to one column and
+    // stretched across: its own dark-top / light-middle background, without smudges
+    const small = (w, h) => { const c = document.createElement('canvas').getContext('2d'); c.canvas.width = w; c.canvas.height = h; c.imageSmoothingQuality = 'high'; return c; };
+    const col = small(1, 90);
+    box.imageSmoothingQuality = 'high';
+    // soft edges for a scaled-down frame, so it melts into the background around it:
+    // wide on the left, thin top and bottom (tall buildings), a hair on the right
+    // (the platforms reach the clips' right edge, so it must not eat into them)
+    { const gx = edge.createLinearGradient(0, 0, W, 0), gy = edge.createLinearGradient(0, 0, 0, H);
+      gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.1, '#000'); gx.addColorStop(0.996, '#000'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+      gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(0.05, '#000'); gy.addColorStop(0.95, '#000'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+      edge.fillStyle = gx; edge.fillRect(0, 0, W, H);
+      edge.globalCompositeOperation = 'destination-in'; edge.fillStyle = gy; edge.fillRect(0, 0, W, H); }
     let theme = null;
     /* The clips have ~16 real frames a second and transitions play 2.2× fast,
        so a navy ↔ light change arrives in visible steps — and the whole page
@@ -528,7 +636,7 @@
     const comp = document.createElement('canvas').getContext('2d');
     comp.canvas.width = W; comp.canvas.height = H;
     const TAU = 0.05;                        // s, blend time during transitions
-    let shown = null, lastT = 0;              // page colour as shown (blended)
+    let shown = null, lastT = 0, lastKey = '', settled = true;
 
     const drawFrame = (now) => {
       requestAnimationFrame(drawFrame);
@@ -536,50 +644,94 @@
       lastT = now;
       if (!desk.matches || !stage.active) { shown = null; return; }
       const layers = [];
+      let key = '';
       for (const v of vids) {
         if (v.readyState < 2 || !v.videoWidth) continue;
         const a = +getComputedStyle(v).opacity;
-        if (a > 0.003) layers.push({ v, a, z: +v.style.zIndex || 0 });
+        if (a > 0.003) { layers.push({ v, a, z: +v.style.zIndex || 0 }); key += v.currentTime.toFixed(3) + ':' + a.toFixed(3) + ';'; }
       }
       if (!layers.length) return;            // nothing decoded yet: keep the last picture
+      // nothing new on screen (loops have 24 frames a second, the screen 60+): skip
+      if (key === lastKey && settled) return;
+      lastKey = key;
       layers.sort((p, q) => p.z - q.z);
       try {
-        // colour of the plain background (top-left) and next to the mark,
-        // blended the same way the layers are blended
-        let bg = null, mk = null, fr = null;
-        comp.clearRect(0, 0, W, H);
+        // framing: 0 = landing (pinned right), 1 = services; the landing → 01
+        // transition glides from one to the other along with its own playback
+        let fr = null;
+        // blending (transitions): build the frame aside, then mix it in; otherwise
+        // draw straight onto the visible canvas (one copy less per frame)
+        const k = stage.transition && shown && dt ? 1 - Math.exp(-dt / TAU) : 1;
+        const tgt = k < 1 ? comp : ctx;
+        tgt.clearRect(0, 0, W, H);
+        let oldA = 0;
         for (const { v, a } of layers) {
-          comp.globalAlpha = a;
-          comp.drawImage(v, 0, 0, W, H);
-          probe.drawImage(v, v.videoWidth * 0.02, v.videoHeight * 0.04, v.videoWidth * 0.03, v.videoHeight * 0.04, 0, 0, 1, 1);
-          probe.drawImage(v, v.videoWidth * 0.955, v.videoHeight * 0.82, v.videoWidth * 0.03, v.videoHeight * 0.04, 1, 0, 1, 1);
-          const d = probe.getImageData(0, 0, 2, 1).data;
-          const b = [d[0], d[1], d[2]], m = [d[4], d[5], d[6]];
-          bg = bg ? bg.map((c, i) => c + (b[i] - c) * a) : b;
-          mk = mk ? mk.map((c, i) => c + (m[i] - c) * a) : m;
-          // framing: 0 = landing (pinned right), 1 = services; the landing → 01
-          // transition glides from one to the other along with its own playback
           const src = v.getAttribute('src') || '';
+          const num = +((src.match(/clip-(\d+)\.mp4/) || [])[1] || 0);
+          const f = fitFor(num, v);
+          const plain = Math.abs(f.s - 1) < 0.002 && Math.abs(f.dx) < 0.001 && Math.abs(f.dy) < 0.001;
+          // plain: straight onto the picture; scaled: the full frame aside first
+          const dst = plain ? tgt : lay;
+          if (plain) tgt.globalAlpha = a;
+          else { lay.globalCompositeOperation = 'source-over'; lay.clearRect(0, 0, W, H); }
+          dst.drawImage(v, 0, 0, W, H);
+          if (NEW_CLIPS.has(num)) {
+            // new Flow clips: sparkle sits on the platform rim edge -> clone a soft patch from just left of it
+            const R = NEW_MARK.r, S2 = R * 2;
+            patch.globalCompositeOperation = 'source-over';
+            patch.clearRect(0, 0, S2, S2);
+            patch.drawImage(dst.canvas, NEW_MARK.x - R - NEW_MARK.off, NEW_MARK.y - R - NEW_MARK.dy, S2, S2, 0, 0, S2, S2);
+            patch.globalCompositeOperation = 'destination-in';
+            patch.fillStyle = patchMask;
+            patch.fillRect(0, 0, S2, S2);
+            dst.drawImage(patch.canvas, NEW_MARK.x - R, NEW_MARK.y - R);
+          }
+          if (!plain) {
+            // background: the left-edge column stretched across, then the frame on top,
+            // scaled + moved to the shared box
+            col.drawImage(v, 0, 0, v.videoWidth * 0.03, v.videoHeight, 0, 0, 1, 90);
+            lay.globalCompositeOperation = 'destination-in';
+            lay.drawImage(edge.canvas, 0, 0);
+            box.clearRect(0, 0, W, H);
+            box.drawImage(col.canvas, 0, 0, W, H);
+            box.drawImage(lay.canvas, f.dx * W, f.dy * H, W * f.s, H * f.s);
+            tgt.globalAlpha = a;
+            tgt.drawImage(box.canvas, 0, 0);
+          }
+          if (!NEW_CLIPS.has(num)) oldA += a;
           let ft = 1;
-          if (/clip-1.mp4/.test(src)) ft = 0;
-          else if (/clip-2.mp4/.test(src) && v.duration) { const x = Math.min(1, v.currentTime / v.duration); ft = x * x * (3 - 2 * x); }
+          if (/clip-1\.mp4/.test(src)) ft = 0;
+          else if (/clip-2\.mp4/.test(src) && v.duration) {
+            const tr = TRIM[2], a0 = tr ? tr.start : 0, a1 = tr ? tr.end : v.duration;
+            const x = clamp((v.currentTime - a0) / (a1 - a0), 0, 1); ft = x * x * (3 - 2 * x);
+          }
           fr = fr === null ? ft : fr + (ft - fr) * a;
         }
-        comp.globalAlpha = 1;
-        const mrgb = mk.map(Math.round).join(', ');
+        tgt.globalAlpha = 1;
+        // the two colour spots (plain background top-left, beside the mark), tiny copy
+        probe.clearRect(0, 0, 2, 1);
+        probe.drawImage(tgt.canvas, W * 0.02, H * 0.04, W * 0.03, H * 0.04, 0, 0, 1, 1);
+        probe.drawImage(tgt.canvas, W * 0.955, H * 0.82, W * 0.03, H * 0.04, 1, 0, 1, 1);
+        const d = probe.getImageData(0, 0, 2, 1).data;
+        let bg = [d[0], d[1], d[2]];
+        const mrgb = `${d[4]}, ${d[5]}, ${d[6]}`;
         // cover the sparkle with the colour right next to it
-        const g = comp.createRadialGradient(MARK.x, MARK.y, 0, MARK.x, MARK.y, MARK.r);
+        const g = tgt.createRadialGradient(MARK.x, MARK.y, 0, MARK.x, MARK.y, MARK.r);
         g.addColorStop(0, `rgb(${mrgb})`); g.addColorStop(0.5, `rgb(${mrgb})`); g.addColorStop(1, `rgba(${mrgb}, 0)`);
-        comp.fillStyle = g;
-        comp.fillRect(MARK.x - MARK.r, MARK.y - MARK.r, MARK.r * 2, MARK.r * 2);
+        if (oldA > 0.003) {
+          tgt.globalAlpha = Math.min(1, oldA);
+          tgt.fillStyle = g;
+        tgt.fillRect(MARK.x - MARK.r, MARK.y - MARK.r, MARK.r * 2, MARK.r * 2);
+          tgt.globalAlpha = 1;
+        }
 
         // blend into what is on screen (transitions) or replace it (loops)
-        const k = stage.transition && shown && dt ? 1 - Math.exp(-dt / TAU) : 1;
-        if (k >= 1) { ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1; }
-        else ctx.globalAlpha = k;
-        ctx.drawImage(comp.canvas, 0, 0);
+        if (k < 1) { ctx.globalAlpha = k; ctx.drawImage(comp.canvas, 0, 0); ctx.globalAlpha = 1; }
         ctx.globalAlpha = 1;
+        const prev = shown;
         shown = shown && k < 1 ? shown.map((c, i) => c + (bg[i] - c) * k) : bg.slice();
+        // keep redrawing while the blend is still catching up
+        settled = k >= 1 || !prev || Math.max(...shown.map((c, i) => Math.abs(c - bg[i]))) < 0.5;
         bg = shown;
         const rgb = bg.map(Math.round).join(', ');
 
@@ -593,7 +745,7 @@
           const next = theme === 'dark' ? (lum > 0.5 ? 'light' : 'dark') : (lum < 0.42 ? 'dark' : 'light');
           if (next !== theme) { theme = next; showcase.dataset.theme = next; }
         }
-        if (!showcase.hasAttribute('data-live')) showcase.setAttribute('data-live', '');
+        if (!showcase.hasAttribute('data-live')) { showcase.setAttribute('data-live', ''); media.style.removeProperty('--edge'); }
       } catch (e) {
         // canvas blocked for some reason: fall back to showing the videos themselves
         showcase.removeAttribute('data-live');
@@ -605,10 +757,9 @@
       showcase.removeAttribute('data-live');
       ['--bg', '--bg-rgb'].forEach((p) => showcase.style.removeProperty(p));
       camera.style.removeProperty('--f'); camera._f = null;
-      showcase._live = null; theme = null;
+      showcase._live = null; theme = null; lastKey = '';
     });
   }
-
   /* ---------------------------------------------------------------
      6. Visibility + start-up (nav, menu and smooth scroll live in site.js)
      --------------------------------------------------------------- */

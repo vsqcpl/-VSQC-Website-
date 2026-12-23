@@ -1,6 +1,6 @@
 # VSQC Website
 
-Static website for **VSQC — Vaishno Sai Quality Consultants Pvt. Ltd.**: management systems, ESG, digital transformation, information security and safety consulting.
+Static website for **VSQC Pvt. Ltd. (Verity, Sustainability, Quality, Continuous improvement)**: management systems, ESG, digital transformation, information security and safety consulting.
 
 Plain HTML, CSS and JavaScript. No framework, no build step needed to host it.
 

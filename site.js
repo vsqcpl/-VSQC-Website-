@@ -1,3 +1,4 @@
+/* Nav bar: option B (white glass) is fixed on every page via <html data-navopt="b"> */
 /* ================================================================
    VSQC — shared behaviour for every page
    1. Smooth scroll (Lenis)        5. Standards search + accordion
@@ -208,6 +209,34 @@
     update();
   }
 
+  // About timeline (three chapters): when in view, the line runs across and the chapters light up one after another
+  document.querySelectorAll('[data-ch]').forEach((ch) => {
+    const cols = [...ch.querySelectorAll('.ch__col')];
+    const go = () => { ch.style.setProperty('--cp', 1); cols.forEach((c, i) => setTimeout(() => c.classList.add('is-on'), reduceMotion ? 0 : 150 + i * 800)); };
+    if (reduceMotion || !('IntersectionObserver' in window)) { go(); return; }
+    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { go(); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(ch);
+  });
+
+  // Team photos: drop a file at team/<first-last>.jpg and it replaces the initials automatically
+  document.querySelectorAll('[data-photo]').forEach((box) => {
+    const img = new Image();
+    img.onload = () => { box.style.backgroundImage = `url("${box.dataset.photo}")`; box.classList.add('has-photo'); };
+    img.src = box.dataset.photo;
+  });
+
+  // Team mosaic (team page hero): a soft light wave moves across the tiles, a few at a time
+  document.querySelectorAll('[data-mosaic]').forEach((grid) => {
+    const tiles = [...grid.querySelectorAll('.mz')];
+    if (reduceMotion || !tiles.length) return;
+    let k = 0;
+    setInterval(() => {
+      tiles.forEach((t) => t.classList.remove('is-lit'));
+      for (let j = 0; j < 3; j++) tiles[(k + j * 6) % tiles.length].classList.add('is-lit');
+      k = (k + 1) % tiles.length;
+    }, 900);
+  });
+
   // Statement words light up one by one as the line scrolls up the screen
   document.querySelectorAll('[data-light-words]').forEach((el) => {
     if (reduceMotion) return;
@@ -216,7 +245,7 @@
     el.innerHTML = '';
     const spans = words.map((w, i) => {
       const s = document.createElement('span');
-      s.className = /^properly/i.test(w) ? 'lw lw--key' : 'lw';
+      s.className = new RegExp(el.dataset.lightKey || '^properly', 'i').test(w) ? 'lw lw--key' : 'lw';
       s.setAttribute('aria-hidden', 'true');
       s.textContent = w;
       el.append(s, i < words.length - 1 ? ' ' : '');
@@ -231,7 +260,7 @@
       // 0 when the line's top reaches 85% down the screen, 1 when its bottom reaches 45%
       const p = Math.min(1, Math.max(0, (h * 0.85 - r.top) / (h * 0.4 + r.height)));
       const lit = Math.round(p * spans.length);
-      spans.forEach((s, i) => s.classList.toggle('on', i < lit));
+      spans.forEach((s, i) => { if (i < lit) s.classList.add('on'); });   // once lit, words stay lit (no fading on scroll-up)
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     addEventListener('resize', update);
@@ -291,11 +320,35 @@
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => selectTab(t.dataset.tab));
     t.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      const next = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+      const prev = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+      if (!next && !prev) return;
+      e.preventDefault();
+      const n = tabs[(i + (next ? 1 : tabs.length - 1)) % tabs.length];
       selectTab(n.dataset.tab, true);
     });
   });
+  // Links elsewhere on the page (contact desk) open a form and scroll to it
+  document.querySelectorAll('[data-open-tab]').forEach((a) => {
+    a.addEventListener('click', () => { if (tabs.some((t) => t.dataset.tab === a.dataset.openTab)) selectTab(a.dataset.openTab); });
+  });
+  // "Copy" next to the email address
+  document.querySelectorAll('[data-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+      catch (err) { b.textContent = 'Copy failed'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+  });
+  // Offices: live local time in each country
+  const clocks = [...document.querySelectorAll('[data-tz] b')];
+  if (clocks.length) {
+    const tick = () => clocks.forEach((b) => {
+      b.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: b.parentElement.dataset.tz });
+    });
+    tick();
+    setInterval(tick, 30000);
+  }
   if (tabs.length) {
     const qs = new URLSearchParams(location.search);
     const form = qs.get('form');
@@ -403,7 +456,7 @@
 (() => {
   const show = document.querySelector('.showcase');
   [...document.querySelectorAll('main > section')].filter((s) => s !== show)
-    /* home: the services end on a light screen, so the sections below start dark */
+    /* home: the sections below the services start dark */
     .forEach((s, i) => {
       if (s.hasAttribute('data-tone-lock')) return;   // section keeps the tone written in its HTML
       s.dataset.tone = (i + (show ? 1 : 0)) % 2 === 0 ? 'light' : 'dark';
@@ -416,8 +469,8 @@
     if (!stage.offsetHeight) return;   /* not laid out yet */
     const p = -show.getBoundingClientRect().top / stage.offsetHeight;
     const step = p < 0.5 ? -1 : Math.min(n - 1, Math.floor(p - 0.5));
-    /* light: hero, 02, 04, 06 and 07 (Health & Safety, green) */
-    const theme = step === -1 || step % 2 === 1 || step === n - 1 ? 'light' : 'dark';
+    /* light: hero, 02 ESG (green), 04 InfoSec, 05 Health & Safety (green), 06 Training; dark: 01, 03, 07 */
+    const theme = [-1, 1, 3, 4, 5].includes(step) ? 'light' : 'dark';
     /* laptop home: main.js sets the theme from the video's real colour (data-live) */
     if (!show.hasAttribute('data-live') && show.dataset.theme !== theme) show.dataset.theme = theme;
     if (show.dataset.step !== String(step + 1)) show.dataset.step = step + 1;   /* 0 = hero, 1 = service 01 … */
