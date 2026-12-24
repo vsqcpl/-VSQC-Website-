@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step needed to host it.
 | --- | --- |
 | Home: hero + scroll-driven 7-service video showcase | `index.html` |
 | Service pages (7) | `service-iso.html`, `service-esg.html`, `service-vendor.html`, `service-training.html`, `service-digital.html`, `service-infosec.html`, `service-safety.html` |
-| Portal, Achievements, Policies, Team, Contact | `portal.html`, `achievements.html`, `policies.html`, `team.html`, `contact.html` |
+| Achievements, Policies, Team, Contact | `achievements.html`, `policies.html`, `team.html`, `contact.html` |
 | Not found | `404.html` |
 
 ## Run locally

@@ -32,8 +32,8 @@ NAV = [
     ("home", "Home"), ("services", "Services"), ("about", "About"), ("achievements", "Achievements"),
     ("systemeta", "Systemeta"), ("clients", "Clients"), ("team", "Team"), ("contact", "Contact"),
 ]
-# portal.html and policies.html still exist (linked from the footer) but are not in the nav
-PAGES = ["portal", "achievements", "systemeta", "clients", "policies", "team", "contact"] + [f"service-{s['slug']}" for s in SERVICES]
+# policies.html is in the nav (portal page removed Dec 2026)
+PAGES = ["achievements", "systemeta", "clients", "policies", "team", "contact"] + [f"service-{s['slug']}" for s in SERVICES]
 
 
 def head(title, desc, preload=""):
@@ -180,7 +180,6 @@ def footer(scripts=""):
       <div>
         <p class="footer__h">Company</p>
         <ul>
-          <li><a href="portal.html">Portal</a></li>
           <li><a href="achievements.html">Achievements</a></li>
           <li><a href="policies.html">Policies</a></li>
           <li><a href="team.html">Team &amp; Partners</a></li>
@@ -581,21 +580,27 @@ def build_policies():
               </a>
             </li>""" for i, (t, d) in enumerate(items, 1))
 
+    def docs():   # Sustainability at VSQC: branded PDFs made by _build/policies/make.sh
+        items = [("docs/VSQC-ESG-Policies-Manual.pdf", "ESG Policies Manual", "Our 14 ESG policies, from environment, health &amp; safety and energy to ethics, human rights and anti-bribery."),
+                 ("docs/VSQC-POSH-Policy.pdf", "POSH Policy", "Prevention of Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Policy, with our Internal Complaints Committee.")]
+        return "\n".join(f"""<li class="idx__row rv">
+              <a href="{h}" target="_blank" rel="noopener">
+                <span class="idx__num">{i:02d}</span>
+                <span class="idx__title">{t}</span>
+                <span class="idx__desc">{d}</span>
+                <span class="idx__cta">View PDF {ARROW}</span>
+              </a>
+            </li>""" for i, (h, t, d) in enumerate(items, 1))
+
     html = head("Our Policies — VSQC", p["intro"],
                 '<link rel="preload" as="image" href="poster-15.jpg">') + header("policies") + f"""
   <main>
     {page_hero('Our policies', 'Integrity, written down', p['intro'], 15)}
 
-    <section class="sec sec--tight">
-      {sec_head('Policies', 'ESG, whistleblower &amp; <em>quality</em>', p['policies_note'])}
-      <ol class="idx">{rows(p['policies'], 'policy')}</ol>
+    <section class="sec sec--tight" id="sustainability">
+      {sec_head('Sustainability', 'Sustainability at <em>VSQC</em>', 'Our ESG Policies Manual and POSH policy, open to read and download as PDF.')}
+      <ol class="idx">{docs()}</ol>
     </section>
-
-    <section class="sec sec--tight">
-      {sec_head('Processes', 'How we <em>deliver</em>', p['processes_note'])}
-      <ol class="idx">{rows(p['processes'], 'process')}</ol>
-    </section>
-    {cta('Raise a concern <em>confidentially</em>', 'contact.html?form=whistleblower', 'Grievance &amp; whistleblower')}
   </main>
 """ + footer()
     write("policies.html", html)
@@ -812,7 +817,6 @@ def build_server_config():
 if __name__ == "__main__":
     build_home()
     build_services()
-    build_portal()
     build_achievements()
     build_systemeta()
     build_clients()

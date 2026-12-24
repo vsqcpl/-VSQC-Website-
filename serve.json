@@ -3,10 +3,6 @@
   "directoryListing": false,
   "rewrites": [
     {
-      "source": "/portal",
-      "destination": "/portal.html"
-    },
-    {
       "source": "/achievements",
       "destination": "/achievements.html"
     },

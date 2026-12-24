@@ -293,8 +293,6 @@ ACHIEVEMENTS = {
 POLICIES = {
     "intro": "Review our foundational commitments to quality, sustainability, and ethical business practices. Our transparent policies reflect our dedication to integrity and continuous improvement.",
     "policies": [
-        ("ESG Policy", "Our commitment to environmental, social and governance responsibility across every engagement."),
-        ("Whistleblower Policy", "Secure, confidential channels for reporting concerns, with protection for those who speak up."),
         ("Quality Policy", "Our commitment to consistent, high-quality consulting, auditing and training outcomes."),
     ],
     "policies_note": "Access our publicly available commitments to quality, ethical conduct, and sustainability. Transparent governance documents that define our corporate integrity.",

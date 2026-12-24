@@ -27,6 +27,68 @@
     });
   }
 
+  /* ---------- 1b. Hero video: hide the Flow sparkle, centre the island ----------
+     The new Flow clips carry a small sparkle on the platform rim (bottom right).
+     Same fix as the home page (main.js): each frame is drawn into a canvas and a
+     soft patch cloned from just left of the sparkle is laid over it.
+     The islands sit right of centre in the clips, so the frame is redrawn into a
+     3:2 canvas with the island in the middle; the strips this opens at the edges
+     are filled by stretching the clip's own edge pixels (plain navy), so no seam. */
+  const PLAT = {   // [width, centre x] of the platform in each clip (same numbers as main.js)
+    3: [0.775, 0.6075], 5: [0.748, 0.621], 7: [0.773, 0.6085], 9: [0.772, 0.609],
+    11: [0.795, 0.5975], 13: [0.673, 0.6475], 15: [0.711, 0.6215],
+  };
+  document.querySelectorAll('.bp-frame video[data-mark]').forEach((v) => {
+    const W = 1280, H = 720, CW = 1080, CH = 720;
+    const src = document.createElement('canvas').getContext('2d');   // the clip, sparkle removed
+    const out = document.createElement('canvas');
+    const ctx = out.getContext('2d');
+    if (!src || !ctx) return;
+    src.canvas.width = W; src.canvas.height = H;
+    out.width = CW; out.height = CH;
+    out.setAttribute('aria-hidden', 'true');
+    const n = +((v.getAttribute('src') || '').match(/clip-(\d+)/) || [])[1];
+    const p = PLAT[n] || [0.78, 0.5];
+    const s = (0.86 * CW) / (p[0] * W);          // island fills 86% of the frame width
+    const dw = W * s, dh = H * s;
+    const dx = CW / 2 - p[1] * W * s, dy = (CH - dh) / 2;
+    const M = { x: 0.904 * W, y: 0.826 * H, r: 34, off: 52, dy: -12 };
+    const S2 = M.r * 2;
+    const patch = document.createElement('canvas').getContext('2d');
+    patch.canvas.width = patch.canvas.height = S2;
+    const mask = patch.createRadialGradient(M.r, M.r, 0, M.r, M.r, M.r);
+    mask.addColorStop(0, 'rgba(0,0,0,1)'); mask.addColorStop(0.55, 'rgba(0,0,0,1)'); mask.addColorStop(1, 'rgba(0,0,0,0)');
+    const c = src.canvas;
+    const draw = () => {
+      if (v.readyState >= 2) {
+        src.drawImage(v, 0, 0, W, H);
+        patch.globalCompositeOperation = 'source-over';
+        patch.clearRect(0, 0, S2, S2);
+        patch.drawImage(c, M.x - M.r - M.off, M.y - M.r - M.dy, S2, S2, 0, 0, S2, S2);
+        patch.globalCompositeOperation = 'destination-in';
+        patch.fillStyle = mask;
+        patch.fillRect(0, 0, S2, S2);
+        src.drawImage(patch.canvas, M.x - M.r, M.y - M.r);
+        // edge strips first (stretched 2px edges of the clip), then the clip itself
+        const x1 = dx + dw, y1 = dy + dh;
+        if (dx > 0) ctx.drawImage(c, 0, 0, 2, H, 0, dy, dx + 1, dh);
+        if (x1 < CW) ctx.drawImage(c, W - 2, 0, 2, H, x1 - 1, dy, CW - x1 + 1, dh);
+        if (dy > 0) {
+          ctx.drawImage(c, 0, 0, W, 2, dx, 0, dw, dy + 1);
+          ctx.drawImage(c, 0, H - 2, W, 2, dx, y1 - 1, dw, CH - y1 + 1);
+          if (x1 < CW) { ctx.drawImage(c, W - 2, 0, 2, 2, x1 - 1, 0, CW - x1 + 1, dy + 1); ctx.drawImage(c, W - 2, H - 2, 2, 2, x1 - 1, y1 - 1, CW - x1 + 1, CH - y1 + 1); }
+          if (dx > 0) { ctx.drawImage(c, 0, 0, 2, 2, 0, 0, dx + 1, dy + 1); ctx.drawImage(c, 0, H - 2, 2, 2, 0, y1 - 1, dx + 1, CH - y1 + 1); }
+        }
+        ctx.drawImage(c, dx, dy, dw, dh);
+        if (!v.parentNode.classList.contains('has-canvas')) v.parentNode.classList.add('has-canvas');
+      }
+      next();
+    };
+    const next = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw));
+    v.after(out);
+    next();
+  });
+
   /* ---------- 2. Step line ---------- */
   const flow = document.querySelector('[data-flow]');
   if (flow) {
