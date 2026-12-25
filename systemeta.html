@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Systemeta — VSQC</title>
-  <meta name="description" content="Systemeta brings audits, documents, KPIs and risk into one place, with AI-based analysis.">
+  <meta name="description" content="ERP by Systemeta: one system for your people, work, clients and money. Projects, timesheets, finance, CRM, HR, IT, vendors, inventory, legal and carbon. Audito by Systemeta: every audit, from checksheet to closure.">
   <meta name="theme-color" content="#0F2440">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Serif:opsz,wdth,wght@8..144,75,400&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261224k">
+  <link rel="stylesheet" href="styles.css?v=20261227c">
+  <link rel="stylesheet" href="systemeta.css?v=10">
 </head>
 <body class="is-page">
   <a class="skip" href="#content">Skip to content</a>
@@ -42,32 +43,160 @@
 
   <main>
 
-  <section class="phero" id="content">
-    <div class="phero__inner">
-      <p class="eyebrow hero-in"><span class="hairline"></span>Systemeta</p>
-      <h1 class="phero__title hero-in">Your management system, <em>in one place</em></h1>
-      <p class="phero__lead hero-in">Systemeta brings audits, documents, KPIs and risk into one place, with AI-based analysis. Clients and employees access it through the VSQC Portal.</p>
+  <!-- 1. Hero: laptop + phone cut out of the ERP picture, recoloured to the site palette -->
+  <section class="sys-hero" id="content" data-tone="light" data-tone-lock>
+    <span id="erp"></span>
+    <div class="sys-hero__text">
+      <p class="sys-tag hero-in"><img src="assets/systemeta/erp-mark.webp" alt="" width="52" height="52"><b>ERP</b> by Systemeta</p>
+      <h1 class="sys-hero__title hero-in">Everything you need to <em>run a firm.</em></h1>
+      <p class="sys-hero__lead hero-in">Most firms run on a dozen tools that don't talk to each other. Systemeta is one system for all of it: your people, work, clients and money.</p>
+      <div class="sys-hero__actions hero-in"><a class="btn btn--solid" href="contact.html">Contact us</a></div>
     </div>
-    <a class="enter-hint enter-hint--page" href="#main" aria-label="Scroll down">
-      <span class="enter-hint__mouse" aria-hidden="true"><span></span></span>
-    </a>
+    <div class="sys-dev" data-sys-dev>
+      <div class="sys-dev__tilt">
+        <img class="sys-dev__laptop" src="assets/systemeta/erp-laptop.webp" width="1200" height="725" alt="ERP by Systemeta on a laptop: the Projects screen with progress, due dates and managers">
+        <img class="sys-dev__phone" src="assets/systemeta/erp-phone.webp" width="1200" height="725" alt="ERP by Systemeta on a phone: the Timesheets screen with a running timer">
+        <span class="sys-chip sys-chip--1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Manage Projects</span>
+        <span class="sys-chip sys-chip--2" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.6-3.4 2.9-5 6-5s5.4 1.6 6 5M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2 .6 3.1 2.2 3.5 4.6"/></svg>Track Team &amp; Time</span>
+        <span class="sys-chip sys-chip--3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 8l-9 4.5L3 8zM3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/></svg>All-in-One ERP / CRM</span>
+      </div>
+    </div>
   </section>
   <div id="main"></div>
-    <!-- CONTENT TO COME: the details of each Systemeta product -->
-    <section class="sec home-sec" id="audito">
-    <header class="sec__head">
-      <p class="eyebrow rv"><span class="hairline"></span>01 · Systemeta</p>
-      <h2 class="sec__title rv">Audito <em>by Systemeta</em></h2>
-      <p class="sec__note rv">Details coming soon.</p>
-    </header>
-    </section>
-    <section class="sec home-sec" id="erp">
-    <header class="sec__head">
-      <p class="eyebrow rv"><span class="hairline"></span>02 · Systemeta</p>
-      <h2 class="sec__title rv">ERP <em>by Systemeta</em></h2>
-      <p class="sec__note rv">Details coming soon.</p>
-    </header>
-    </section>
+
+  <!-- 2. Ten loose tools snap together into one board by themselves when the section comes into view -->
+  <section class="sys-join" id="one-system" data-tone="dark" data-tone-lock data-sys-join>
+      <header class="sys-join__head">
+        <h2 class="sec__title">One system <em>for all of it.</em></h2>
+        <p class="sys-join__note">Work done in one team shows up wherever it matters next.</p>
+      </header>
+      <ul class="sys-board">
+        <li class="sys-tile" style="--i:0"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="9" height="3.5" rx="1.7"/><rect x="8" y="10.3" width="9" height="3.5" rx="1.7"/><rect x="12" y="15.6" width="8.5" height="3.5" rx="1.7"/></svg><span>Projects</span></div></li>
+        <li class="sys-tile" style="--i:1"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="8"/><path d="M12 8v4.7l3 1.8"/></svg><span>Timesheets</span></div></li>
+        <li class="sys-tile" style="--i:2"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4h11l3 3v13l-2.3-1.4L14.3 20 12 18.6 9.7 20l-2.4-1.4zM9 9h6M9 13h6"/></svg><span>Finance</span></div></li>
+        <li class="sys-tile" style="--i:3"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4zM8 9.5h8M8 12.3h5"/></svg><span>CRM</span></div></li>
+        <li class="sys-tile" style="--i:4"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c.8-4.3 3.7-6.3 7.5-6.3s6.7 2 7.5 6.3"/></svg><span>HR</span></div></li>
+        <li class="sys-tile" style="--i:5"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><span>IT</span></div></li>
+        <li class="sys-tile" style="--i:6"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9.5H3zM14 10.5h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Vendors</span></div></li>
+        <li class="sys-tile" style="--i:7"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 8v8.5l-8 4.5-8-4.5V8zM4 8l8 4.5L20 8M12 12.5V21"/></svg><span>Inventory</span></div></li>
+        <li class="sys-tile" style="--i:8"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5h5zM19 7l-2.5 6.5h5z"/></svg><span>Legal</span></div></li>
+        <li class="sys-tile" style="--i:9"><div class="sys-tile__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4 10 10 5 20 5c0 10-5 15-13 13.5M5 20c2-5 5.5-8 10-10"/></svg><span>Carbon</span></div></li>
+      </ul>
+  </section>
+
+  <!-- 3. The product video. Its four scenes (2.5 s each) light up the words and the tabs -->
+  <section class="sec sys-flow" id="how-it-works" data-tone="light" data-tone-lock data-sys-flow>
+    <div class="sys-flow__text">
+      <h2 class="sys-say rv"><span data-scene="1">Hours become progress,</span> <span data-scene="2">progress becomes invoices,</span> <span data-scene="3">and leadership sees it all as it happens.</span></h2>
+    </div>
+    <div class="rv"><div class="sys-player__tilt"><div class="sys-player">
+      <div class="sys-film">
+        <video src="assets/systemeta/erp-loop.mp4" poster="assets/systemeta/erp-loop.webp" width="1080" height="1350" muted playsinline autoplay loop preload="metadata" data-autopause aria-label="ERP by Systemeta: projects, timesheets, tasks and analytics screens"></video>
+      </div>
+        <div class="sys-tabs" role="group" aria-label="Screens in the video">
+          <button type="button" data-go="0">Projects<i></i></button>
+          <button type="button" data-go="1">Timesheets<i></i></button>
+          <button type="button" data-go="2">Tasks<i></i></button>
+          <button type="button" data-go="3">Analytics<i></i></button>
+        </div>
+    </div></div></div>
+  </section>
+
+  <!-- 4. Why it exists, and where it goes -->
+  <section class="sec sys-why" data-tone="dark" data-tone-lock>
+    <article class="sys-card sys-card--mist rv">
+      <div class="sys-loop" aria-hidden="true">
+        <svg viewBox="0 0 400 200"><path class="sys-loop__line" d="M95 100C95 30 305 30 305 100S95 170 95 100Z"/><path class="sys-loop__run" pathLength="100" d="M95 100C95 30 305 30 305 100S95 170 95 100Z"/></svg>
+        <span class="sys-loop__a"><img src="assets/vsqc-logo.png" alt=""></span>
+        <span class="sys-loop__b"><img src="assets/systemeta/erp-mark.webp" alt="">Systemeta</span>
+      </div>
+      <h2 class="sys-card__title">Built by a firm, <em>for firms.</em></h2>
+      <p>We didn't design Systemeta from the outside. We built it to run VSQC, and we use it every day.</p>
+    </article>
+    <article class="sys-card sys-card--navy rv">
+      <ul class="sys-grow" aria-hidden="true">
+        <li><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="9" height="3.5" rx="1.7"/><rect x="8" y="10.3" width="9" height="3.5" rx="1.7"/><rect x="12" y="15.6" width="8.5" height="3.5" rx="1.7"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8"/><path d="M12 8v4.7l3 1.8"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 20V4h11l3 3v13l-2.3-1.4L14.3 20 12 18.6 9.7 20l-2.4-1.4zM9 9h6M9 13h6"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4zM8 9.5h8M8 12.3h5"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c.8-4.3 3.7-6.3 7.5-6.3s6.7 2 7.5 6.3"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><path d="M3 7h11v9.5H3zM14 10.5h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></li>
+        <li class="sys-grow__slot"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></li>
+      </ul>
+      <h2 class="sys-card__title">Growing <em>with you.</em></h2>
+      <p>New modules join the same system, with the same login and the same data. Nothing to stitch together.</p>
+    </article>
+  </section>
+
+  <!-- ================= AUDITO ================= -->
+  <!-- 5. Audito opening: the devices swing in from the right as you scroll; the checksheet ticks itself -->
+  <section class="aud-open" id="audito" data-tone="dark" data-tone-lock data-aud-open>
+    <div class="aud-open__disc" aria-hidden="true"><i></i></div>
+    <div class="aud-open__text">
+      <p class="sys-tag aud-tag rv"><img src="assets/systemeta/audito-mark.webp" alt="" width="80" height="80"><b>Audito</b> by Systemeta</p>
+      <h2 class="aud-open__title rv">Every audit, <em>from checksheet to closure.</em></h2>
+      <p class="aud-open__lead rv">Most audits live in spreadsheets, photos and email threads, then get typed up all over again as a report. Audito is one system for all of it: your checksheets, site audits, evidence, findings and fixes.</p>
+    </div>
+    <div class="aud-dev">
+      <div class="aud-dev__swing">
+        <img src="assets/systemeta/audito-devices.webp" width="1500" height="891" loading="lazy" alt="Audito by Systemeta: the dashboard on a laptop and a site audit question on a phone">
+        <span class="sys-chip aud-chip--1" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.500v4M15.5 3.500v4M9 15l2.2 2 4-4"/></svg>Plan &amp; Schedule</span>
+        <span class="sys-chip aud-chip--2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 8h4L9 5.500h6L16.5 8h4v11h-17z"/><circle cx="12" cy="13.2" r="3.2"/></svg>Evidence On Site</span>
+        <span class="sys-chip aud-chip--3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20v-4M10 20V11M15 20v-6M20 20V5"/></svg>Automatic Scoring</span>
+      </div>
+    </div>
+    <ul class="aud-sheet">
+      <li style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Checksheets</li>
+      <li style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Scheduling</li>
+      <li style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Site audits</li>
+      <li style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Evidence</li>
+      <li style="--i:4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Scoring</li>
+      <li style="--i:5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Non-compliances</li>
+      <li style="--i:6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Corrective actions</li>
+      <li style="--i:7"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.8 12.400l3.6 3.6 7-7.6"/></svg>Reports</li>
+    </ul>
+  </section>
+
+  <!-- 6. The Audito video: four scenes of 2.5 s light up the three steps -->
+  <section class="sec sys-flow aud-flow" id="see-audito" data-tone="light" data-tone-lock data-sys-flow>
+    <div class="rv"><div class="sys-player__tilt"><div class="sys-player">
+      <div class="sys-film">
+        <video src="assets/systemeta/audito-loop.mp4" poster="assets/systemeta/audito-loop.webp" width="1080" height="1350" muted playsinline autoplay loop preload="metadata" data-autopause aria-label="Audito by Systemeta: dashboard, scoring, non-compliances and report screens"></video>
+      </div>
+      <div class="sys-tabs" role="group" aria-label="Screens in the Audito video">
+        <button type="button" data-go="0">Dashboard<i></i></button>
+        <button type="button" data-go="1">Scoring<i></i></button>
+        <button type="button" data-go="2">Findings<i></i></button>
+        <button type="button" data-go="3">Report<i></i></button>
+      </div>
+    </div></div></div>
+    <div class="aud-flow__text">
+      <h2 class="sec__title rv">One record, <em>not ten files.</em></h2>
+      <p class="aud-flow__lead rv">What an auditor records on site shows up wherever it matters next.</p>
+      <p class="aud-line rv"><span data-scene="1">Low scores become findings,</span> <span data-scene="2">findings become corrective actions,</span> <span data-scene="3">and the report comes from the same record.</span></p>
+    </div>
+  </section>
+
+  <!-- 7. Two halves, one finding travelling between them -->
+  <section class="aud-sides" data-tone="light" data-tone-lock>
+    <h2 class="aud-sides__title"><span>Built for both sides</span> <em>of the audit.</em></h2>
+    <div class="aud-sides__steps">
+      <p class="aud-step aud-step--1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h4L9 5.500h6L16.5 8h4v11h-17z"/><circle cx="12" cy="13.2" r="3.2"/></svg>Auditors score and collect evidence.</p>
+      <p class="aud-step aud-step--2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7.500a5 5 0 0 1-6.7 5.600L7 19.400a1.9 1.9 0 0 1-2.7-2.700l6.3-6.300A5 5 0 0 1 16.5 4l-2.7 2.7.6 2.9 2.9.6z"/></svg>Sites fix what was found.</p>
+      <p class="aud-step aud-step--3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.7 4.700L19.5 7"/></svg>The auditor checks the fix before it closes.</p>
+      <div class="aud-road" aria-hidden="true">
+        <svg class="aud-road__line" viewBox="0 0 100 300" preserveAspectRatio="none"><path d="M15 50C60 50 85 95 85 150"/><path d="M85 150C85 205 60 250 15 250"/></svg>
+        <b></b><b></b><b></b>
+        <span class="aud-road__card">
+          <svg viewBox="0 0 24 24"><path d="M3.5 8h4L9 5.500h6L16.5 8h4v11h-17z"/><circle cx="12" cy="13.2" r="3.2"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M20 7.500a5 5 0 0 1-6.7 5.600L7 19.400a1.9 1.9 0 0 1-2.7-2.700l6.3-6.300A5 5 0 0 1 16.5 4l-2.7 2.7.6 2.9 2.9.6z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M5 12.500l4.7 4.700L19.5 7"/></svg>
+        </span>
+      </div>
+    </div>
+    <p class="aud-sides__end rv">Everyone works in the same place, and sees only what they should.</p>
+  </section>
 
   </main>
 
@@ -116,7 +245,8 @@
 
   <script>window.VSQC_CONFIG = {"email": "info@vsqc.in", "form_endpoint": "", "portal_customer_url": "", "portal_employee_url": ""};</script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="site.js?v=20261222a" defer></script>
+  <script src="site.js?v=20261226a" defer></script>
+  <script src="systemeta.js?v=6" defer></script>
   
 </body>
 </html>

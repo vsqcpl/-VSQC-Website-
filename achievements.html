@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Serif:opsz,wdth,wght@8..144,75,400&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="poster-3.jpg">
-  <link rel="stylesheet" href="styles.css?v=20261224k">
+  <link rel="stylesheet" href="styles.css?v=20261227c">
 </head>
 <body class="is-page">
   <a class="skip" href="#content">Skip to content</a>
@@ -43,18 +43,42 @@
 
   <main>
     
-  <section class="phero" id="content">
-    <div class="phero__media" aria-hidden="true">
-      <div class="phero__camera" data-parallax>
-        <video class="phero__video" src="clip-3.mp4" poster="poster-3.jpg" muted playsinline autoplay loop preload="auto" data-autopause></video>
-      </div>
-      <div class="stage__shade"></div>
-    </div>
+  <section class="phero ach-hero" id="content">
     <div class="phero__inner">
       <p class="eyebrow hero-in"><span class="hairline"></span>Our achievements</p>
       <h1 class="phero__title hero-in">A record built on certifications</h1>
       <p class="phero__lead hero-in">Discover our track record of successful multi-site certifications and industry breakthroughs. Read how we have transformed businesses through dedication and specialized expertise.</p>
-      
+    </div>
+    <div class="aboard" aria-hidden="true">
+      <div class="aboard__frame">
+        <p class="aboard__head"><i></i>VSQC &middot; Track record</p>
+        <p class="aboard__title">Achievements <em>&amp; credentials</em></p>
+        <div class="aboard__chart">
+          <span class="aboard__bar" style="--h:26%;--d:.5s"></span>
+          <span class="aboard__bar" style="--h:38%;--d:.6s"></span>
+          <span class="aboard__bar" style="--h:47%;--d:.7s"></span>
+          <span class="aboard__bar" style="--h:61%;--d:.8s"></span>
+          <span class="aboard__bar" style="--h:74%;--d:.9s"></span>
+          <span class="aboard__bar aboard__bar--top" style="--h:92%;--d:1s"></span>
+          <svg class="aboard__trend" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M3 70 C 18 62, 26 58, 36 50 S 56 38, 66 28 S 86 12, 97 5"/></svg>
+          <span class="aboard__ping"></span>
+        </div>
+        <ul class="aboard__rows">
+          <li><span class="aboard__tick"></span>Certified auditors</li>
+          <li><span class="aboard__tick"></span>ISO 9001 &middot; ISO 27001</li>
+          <li><span class="aboard__tick"></span>Independently audited</li>
+        </ul>
+      </div>
+      <div class="aboard__medal">
+        <svg viewBox="0 0 220 220">
+          <defs><path id="aboard-ring" d="M110 110 m-82 0 a82 82 0 1 1 164 0 a82 82 0 1 1 -164 0"/></defs>
+          <circle class="aboard__medal-bg" cx="110" cy="110" r="104"/>
+          <circle class="aboard__medal-in" cx="110" cy="110" r="64"/>
+          <g class="aboard__medal-ring"><text><textPath href="#aboard-ring" textLength="512">ACHIEVEMENTS &#183; CREDENTIALS &#183; ACHIEVEMENTS &#183; CREDENTIALS &#183;</textPath></text></g>
+          <path class="aboard__medal-tick" d="M86 112l16 16 32-34"/>
+        </svg>
+      </div>
+      <span class="aboard__chip"><i></i>Partners with leading ISO certification agencies</span>
     </div>
     <a class="enter-hint enter-hint--page" href="#main" aria-label="Scroll down">
       <span class="enter-hint__mouse" aria-hidden="true"><span></span></span>
@@ -62,75 +86,83 @@
   </section>
   <div id="main"></div>
 
-    <section class="sec">
-      
-    <header class="sec__head">
-      <p class="eyebrow rv"><span class="hairline"></span>Track record</p>
-      <h2 class="sec__title rv">Achievements, <em>clients</em> and credentials</h2>
-      
-    </header>
-      <ol class="items"><li class="item rv">
-          <span class="item__num">01</span>
-          <h3 class="item__title">Case Studies &amp; Multisite Certifications</h3>
-          <p class="item__desc">Detailed insights into our successful projects, including complex multi-site, multi-standard certifications. See how we drive compliance at scale.</p>
-        </li>
-<li class="item rv">
-          <span class="item__num">02</span>
-          <h3 class="item__title">Client Testimonials</h3>
-          <p class="item__desc">Hear directly from industry leaders like Tata Realty and Gemsons Precision about their experience with VSQC. Proven success from satisfied partners.</p>
-        </li>
-<li class="item rv">
-          <span class="item__num">03</span>
-          <h3 class="item__title">Our Certifications and Accreditation</h3>
-          <p class="item__desc">We are a trusted Consulting Partner with top-tier certification bodies. We hold our own ISO 9001:2026 and ISO 27001:2022 certifications.</p>
-        </li></ol>
+    <section class="sec ach2" aria-label="Achievements and credentials" data-tone="dark" data-tone-lock>
+      <div class="ach2__glow" aria-hidden="true"></div>
+      <header class="sec__head">
+        <p class="eyebrow rv"><span class="hairline"></span>Track record</p>
+        <h2 class="sec__title rv">Achievements and <em>credentials</em></h2>
+      </header>
+      <div class="ach2__grid">
+        <article class="ach2__card ach2__card--sites rv" id="case-studies">
+          <svg class="ach2__net" viewBox="0 0 400 260" aria-hidden="true">
+            <g class="ach2__lines"><path d="M200 130 L70 60 M200 130 L90 200 M200 130 L330 55 M200 130 L340 190 M200 130 L200 30 M200 130 L210 235 M70 60 L200 30 M330 55 L200 30 M90 200 L210 235 M340 190 L210 235 M70 60 L35 135 M90 200 L35 135 M330 55 L375 125 M340 190 L375 125"/></g>
+            <g class="ach2__nodes"><circle cx="70" cy="60" r="5"/><circle cx="90" cy="200" r="5"/><circle cx="330" cy="55" r="5"/><circle cx="340" cy="190" r="5"/><circle cx="200" cy="30" r="4"/><circle cx="210" cy="235" r="4"/><circle cx="35" cy="135" r="4"/><circle cx="375" cy="125" r="4"/></g>
+            <circle class="ach2__hub-ring" cx="200" cy="130" r="22"/><circle class="ach2__hub" cx="200" cy="130" r="9"/>
+          </svg>
+          <span class="ach2__num">01</span>
+          <h3 class="ach2__title">Case Studies &amp; Multisite Certifications</h3>
+          <p class="ach2__desc">Detailed insights into our successful projects, including complex multi-site, multi-standard certifications. See how we drive compliance at scale.</p>
+          <a class="ach2__link" href="contact.html?form=rfq">Discuss a multi-site project <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a>
+        </article>
+
+        <article class="ach2__card ach2__card--cred rv" id="credentials">
+          <span class="ach2__num">02</span>
+          <h3 class="ach2__title">Our Credentials and Accreditation</h3>
+          <ul class="ach2__pillars">
+            <li>
+              <span class="ach2__icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="5"/><path d="M6 27c1.5-5.5 5.5-8 10-8s8.5 2.5 10 8"/><path d="M20.5 24.5l2.5 2.5 5-5"/></svg></span>
+              <p>We have a team of certified auditors for various standards.</p>
+            </li>
+            <li>
+              <span class="ach2__icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3l11 4v8c0 7-4.8 12-11 14C9.8 27 5 22 5 15V7z"/><path d="M11 16l3.5 3.5L21 13"/></svg></span>
+              <p>Our own quality management system is compliant to ISO 9001, ISO 27001, and is audited internally by an independent agency on regular basis.</p>
+            </li>
+            <li>
+              <span class="ach2__icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c3.5 3.5 5 7.5 5 12s-1.5 8.5-5 12M16 4c-3.5 3.5-5 7.5-5 12s1.5 8.5 5 12"/></svg></span>
+              <p>We are partners with all leading global ISO certification agencies.</p>
+            </li>
+          </ul>
+        </article>
+      </div>
     </section>
 
-    <section class="sec sec--split">
-      <div>
-        
-    <header class="sec__head">
-      <p class="eyebrow rv"><span class="hairline"></span>Clients who speak for us</p>
-      <h2 class="sec__title rv">Trusted by <em>industry leaders</em></h2>
-      
-    </header>
-      </div>
-      <ul class="names rv"><li>Tata Realty</li><li>Gemsons Precision</li></ul>
+    <section class="sec seals tone-green" aria-label="Our own certifications" data-tone="light" data-tone-lock>
+      <header class="seals__head">
+        <p class="eyebrow rv"><span class="hairline"></span>Our own certifications</p>
+        <h2 class="sec__title rv">We hold ourselves to <em>the same standard</em></h2>
+      </header>
+      <ul class="seals__row">
+        <li class="seal rv">
+          <svg class="seal__svg" viewBox="0 0 220 220" aria-hidden="true">
+            <defs><path id="seal-a" d="M110 110 m-86 0 a86 86 0 1 1 172 0 a86 86 0 1 1 -172 0"/></defs>
+            <circle class="seal__outer" cx="110" cy="110" r="104"/>
+            <circle class="seal__inner" cx="110" cy="110" r="70"/>
+            <g class="seal__ring"><text><textPath href="#seal-a" textLength="535">QUALITY MANAGEMENT SYSTEM &#183; CERTIFIED &#183; QUALITY MANAGEMENT SYSTEM &#183; CERTIFIED &#183;</textPath></text></g>
+          </svg>
+          <div class="seal__face"><b>ISO 9001</b><span>2026</span></div>
+          <p class="seal__cap">Quality Management System</p>
+        </li>
+        <li class="seal rv">
+          <svg class="seal__svg" viewBox="0 0 220 220" aria-hidden="true">
+            <defs><path id="seal-b" d="M110 110 m-86 0 a86 86 0 1 1 172 0 a86 86 0 1 1 -172 0"/></defs>
+            <circle class="seal__outer" cx="110" cy="110" r="104"/>
+            <circle class="seal__inner" cx="110" cy="110" r="70"/>
+            <g class="seal__ring"><text><textPath href="#seal-b" textLength="535">INFORMATION SECURITY &#183; CERTIFIED &#183; INFORMATION SECURITY &#183; CERTIFIED &#183;</textPath></text></g>
+          </svg>
+          <div class="seal__face"><b>ISO 27001</b><span>2022</span></div>
+          <p class="seal__cap">Information Security Management System</p>
+        </li>
+      </ul>
     </section>
 
-    <section class="sec sec--split">
-      <div>
-        
-    <header class="sec__head">
-      <p class="eyebrow rv"><span class="hairline"></span>Our own certifications</p>
-      <h2 class="sec__title rv">We hold ourselves to <em>the same standard</em></h2>
-      
-    </header>
-      </div>
-      <ul class="certs rv"><li><span class="certs__code">ISO 9001:2026</span><span>Quality Management System</span></li><li><span class="certs__code">ISO 27001:2022</span><span>Information Security Management System</span></li></ul>
+    <section class="sec ach-quote" aria-label="What our clients say">
+      <figure class="ach-quote__fig rv">
+        <span class="tst__mark" aria-hidden="true">&ldquo;</span>
+        <blockquote class="ach-quote__text"><p>What truly distinguishes VSQC is its ability to go beyond conventional certification consultancy and work as an extended part of our team, combining technical expertise, practical solutions, and a strong commitment to business outcomes.</p></blockquote>
+        <figcaption class="tst__who"><b>Jagat Ram</b><span>Head &ndash; Operations, L&amp;T Vyoma Data Center</span></figcaption>
+      </figure>
+      <div class="sec__more rv"><a class="btn btn--line" href="clients.html#testimonials">Read all testimonials <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a></div>
     </section>
-    
-  <section class="logos" aria-label="Clients, partners and standards">
-    <div class="logos__head">
-      <div>
-        <p class="eyebrow rv"><span class="hairline"></span>Clients &amp; partners</p>
-        <h2 class="logos__title rv">Clients, partners and the <em>standards</em> we work with</h2>
-      </div>
-      <p class="logos__note rv">Multi-site, multi-standard certifications delivered with leading certification bodies.</p>
-    </div>
-    <div class="marquee" style="--speed: 38s">
-      <div class="marquee__track">
-        <ul class="marquee__list"><li class="logo glass" title="Tata Realty"><span class="wm"><span class="wm__name wm__name--serif">Tata Realty</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Gemsons Precision"><span class="wm"><span class="wm__name wm__name--serif">Gemsons Precision</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Tata Realty"><span class="wm"><span class="wm__name wm__name--serif">Tata Realty</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Gemsons Precision"><span class="wm"><span class="wm__name wm__name--serif">Gemsons Precision</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Tata Realty"><span class="wm"><span class="wm__name wm__name--serif">Tata Realty</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Gemsons Precision"><span class="wm"><span class="wm__name wm__name--serif">Gemsons Precision</span><span class="wm__tag">Client</span></span></li></ul>
-        <ul class="marquee__list" aria-hidden="true"><li class="logo glass" title="Tata Realty"><span class="wm"><span class="wm__name wm__name--serif">Tata Realty</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Gemsons Precision"><span class="wm"><span class="wm__name wm__name--serif">Gemsons Precision</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Tata Realty"><span class="wm"><span class="wm__name wm__name--serif">Tata Realty</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Gemsons Precision"><span class="wm"><span class="wm__name wm__name--serif">Gemsons Precision</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Tata Realty"><span class="wm"><span class="wm__name wm__name--serif">Tata Realty</span><span class="wm__tag">Client</span></span></li><li class="logo glass" title="Gemsons Precision"><span class="wm"><span class="wm__name wm__name--serif">Gemsons Precision</span><span class="wm__tag">Client</span></span></li></ul>
-      </div>
-    </div>
-    <div class="marquee marquee--reverse" style="--speed: 120s">
-      <div class="marquee__track">
-        <ul class="marquee__list"><li class="chip"><b>ISO 9001</b><span>Quality Management System</span></li><li class="chip"><b>ISO 13485</b><span>Medical Device Management</span></li><li class="chip"><b>ISO 14001</b><span>Environment Management Systems</span></li><li class="chip"><b>ISO 14064</b><span>Greenhouse Gas (GHG)</span></li><li class="chip"><b>ISO 17025</b><span>Laboratory Management Systems</span></li><li class="chip"><b>ISO 19443</b><span>Nuclear Quality Management System</span></li><li class="chip"><b>ISO 20000-1</b><span>IT Service Management System</span></li><li class="chip"><b>ISO 20121</b><span>Event Sustainability Management Systems</span></li><li class="chip"><b>ISO 21001</b><span>Education Organisation Management System</span></li><li class="chip"><b>ISO 22000</b><span>Food Safety Management Systems</span></li><li class="chip"><b>ISO 22163</b><span>Railways Management Systems</span></li><li class="chip"><b>ISO 22301</b><span>Business Continuity Management Systems</span></li><li class="chip"><b>ISO 26000</b><span>Social Responsibility</span></li><li class="chip"><b>ISO 27001</b><span>Information Security Management Systems</span></li><li class="chip"><b>ISO 27017</b><span>Information Security for Cloud Service Providers</span></li><li class="chip"><b>ISO 27018</b><span>Data Privacy for Cloud Providers</span></li><li class="chip"><b>ISO 27701</b><span>Privacy Information Management Systems</span></li><li class="chip"><b>ISO 28000</b><span>Logistics Security Management Systems</span></li><li class="chip"><b>ISO 29001</b><span>Petroleum Quality Management Systems</span></li><li class="chip"><b>ISO 30414</b><span>Human Resource Management Systems</span></li><li class="chip"><b>ISO 31000</b><span>Risk Management Systems</span></li><li class="chip"><b>ISO 37001</b><span>Antibribery Management Systems</span></li><li class="chip"><b>ISO 37301</b><span>Compliance Management Systems</span></li><li class="chip"><b>ISO 39001</b><span>Road Traffic Safety Management Systems</span></li><li class="chip"><b>ISO 41001</b><span>Facility Management Systems</span></li><li class="chip"><b>ISO 45001</b><span>Occupational Health &amp; Safety Management Systems</span></li><li class="chip"><b>ISO 50001</b><span>Energy Management Systems</span></li><li class="chip"><b>ISO 55001</b><span>Asset Management Systems</span></li><li class="chip"><b>AS 9100</b><span>Aerospace Management Systems</span></li><li class="chip"><b>IATF 16949</b><span>Automotive Quality Management Systems</span></li><li class="chip"><b>TL 9000</b><span>Telecommunication Management System</span></li><li class="chip"><b>SA 8000</b><span>Social Accountability Management Systems</span></li><li class="chip"><b>RJC</b><span>Responsible Jewellery Council</span></li><li class="chip"><b>BEC 1500</b><span>Human Rights Management</span></li><li class="chip"><b>BEC 100</b><span>Housekeeping Management Systems</span></li><li class="chip"><b>NABH</b><span>Accreditation for Hospitals</span></li><li class="chip"><b>BPR</b><span>Business Process Restructuring</span></li></ul>
-        <ul class="marquee__list" aria-hidden="true"><li class="chip"><b>ISO 9001</b><span>Quality Management System</span></li><li class="chip"><b>ISO 13485</b><span>Medical Device Management</span></li><li class="chip"><b>ISO 14001</b><span>Environment Management Systems</span></li><li class="chip"><b>ISO 14064</b><span>Greenhouse Gas (GHG)</span></li><li class="chip"><b>ISO 17025</b><span>Laboratory Management Systems</span></li><li class="chip"><b>ISO 19443</b><span>Nuclear Quality Management System</span></li><li class="chip"><b>ISO 20000-1</b><span>IT Service Management System</span></li><li class="chip"><b>ISO 20121</b><span>Event Sustainability Management Systems</span></li><li class="chip"><b>ISO 21001</b><span>Education Organisation Management System</span></li><li class="chip"><b>ISO 22000</b><span>Food Safety Management Systems</span></li><li class="chip"><b>ISO 22163</b><span>Railways Management Systems</span></li><li class="chip"><b>ISO 22301</b><span>Business Continuity Management Systems</span></li><li class="chip"><b>ISO 26000</b><span>Social Responsibility</span></li><li class="chip"><b>ISO 27001</b><span>Information Security Management Systems</span></li><li class="chip"><b>ISO 27017</b><span>Information Security for Cloud Service Providers</span></li><li class="chip"><b>ISO 27018</b><span>Data Privacy for Cloud Providers</span></li><li class="chip"><b>ISO 27701</b><span>Privacy Information Management Systems</span></li><li class="chip"><b>ISO 28000</b><span>Logistics Security Management Systems</span></li><li class="chip"><b>ISO 29001</b><span>Petroleum Quality Management Systems</span></li><li class="chip"><b>ISO 30414</b><span>Human Resource Management Systems</span></li><li class="chip"><b>ISO 31000</b><span>Risk Management Systems</span></li><li class="chip"><b>ISO 37001</b><span>Antibribery Management Systems</span></li><li class="chip"><b>ISO 37301</b><span>Compliance Management Systems</span></li><li class="chip"><b>ISO 39001</b><span>Road Traffic Safety Management Systems</span></li><li class="chip"><b>ISO 41001</b><span>Facility Management Systems</span></li><li class="chip"><b>ISO 45001</b><span>Occupational Health &amp; Safety Management Systems</span></li><li class="chip"><b>ISO 50001</b><span>Energy Management Systems</span></li><li class="chip"><b>ISO 55001</b><span>Asset Management Systems</span></li><li class="chip"><b>AS 9100</b><span>Aerospace Management Systems</span></li><li class="chip"><b>IATF 16949</b><span>Automotive Quality Management Systems</span></li><li class="chip"><b>TL 9000</b><span>Telecommunication Management System</span></li><li class="chip"><b>SA 8000</b><span>Social Accountability Management Systems</span></li><li class="chip"><b>RJC</b><span>Responsible Jewellery Council</span></li><li class="chip"><b>BEC 1500</b><span>Human Rights Management</span></li><li class="chip"><b>BEC 100</b><span>Housekeeping Management Systems</span></li><li class="chip"><b>NABH</b><span>Accreditation for Hospitals</span></li><li class="chip"><b>BPR</b><span>Business Process Restructuring</span></li></ul>
-      </div>
-    </div>
-  </section>
     
   <section class="cta">
     <h2 class="cta__title rv">Start your <em>certification</em> journey</h2>
@@ -186,7 +218,7 @@
 
   <script>window.VSQC_CONFIG = {"email": "info@vsqc.in", "form_endpoint": "", "portal_customer_url": "", "portal_employee_url": ""};</script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="site.js?v=20261222a" defer></script>
+  <script src="site.js?v=20261226a" defer></script>
   
 </body>
 </html>

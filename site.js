@@ -34,6 +34,18 @@
     ev.preventDefault();
     VSQC.closeMenu();
     const y = target.getBoundingClientRect().top + scrollY - (id === 'main' ? 0 : 80);
+    // Home: About sits below all seven service screens. Racing past them flashed their
+    // colours, so the page softly fades straight to it instead.
+    if (document.querySelector('.showcase') && document.startViewTransition && !reduceMotion && Math.abs(y - scrollY) > innerHeight * 1.5) {
+      document.startViewTransition(() => {
+        document.documentElement.classList.add('arrive');
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        else scrollTo(0, y);
+        dispatchEvent(new Event('scroll'));
+        target.querySelectorAll('.lw').forEach((w) => w.classList.add('on'));
+      });
+      return;
+    }
     if (lenis) lenis.scrollTo(y, { duration: 1.4 });
     else scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
@@ -258,7 +270,8 @@
       const r = el.getBoundingClientRect();
       const h = innerHeight;
       // 0 when the line's top reaches 85% down the screen, 1 when its bottom reaches 45%
-      const p = Math.min(1, Math.max(0, (h * 0.85 - r.top) / (h * 0.4 + r.height)));
+      const p = document.documentElement.classList.contains('arrive') ? 1   // opened from the menu: readable at once
+        : Math.min(1, Math.max(0, (h * 0.85 - r.top) / (h * 0.4 + r.height)));
       const lit = Math.round(p * spans.length);
       spans.forEach((s, i) => { if (i < lit) s.classList.add('on'); });   // once lit, words stay lit (no fading on scroll-up)
     };

@@ -12,10 +12,18 @@
   <!-- Videos only on this computer (localhost): the live link (GitHub Pages) is too slow
        on our network for them, so there the home page shows text only and loads no video. -->
   <script>
-    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) document.write('<link rel="preload" as="image" href="0-hero.png">');
+    // Coming from another page's About / Services link: nothing is painted until the page
+    // already stands at that section (script at the end of the body), so the hero never flashes by.
+    const arrive = location.hash === '#about' || location.hash === '#services';
+    if (arrive) {
+      document.documentElement.classList.add('arrive');
+      document.write('<link rel="expect" href="#page-end" blocking="render">');
+    }
+    // (also at this computer's Wi-Fi address, so a phone on the same Wi-Fi sees the videos)
+    if (/^(localhost|\[::1\]|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)) { if (!arrive) document.write('<link rel="preload" as="image" href="' + (matchMedia('(max-width: 820px)').matches ? 'm/clip-1.webp' : '0-hero.png') + '">'); }
     else document.documentElement.classList.add('no-video');
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261224k">
+  <link rel="stylesheet" href="styles.css?v=20261227c">
 </head>
 <body class="is-home">
   <a class="skip" href="#content">Skip to content</a>
@@ -52,7 +60,7 @@
       <div class="stage" id="stage">
         <div class="stage__media" aria-hidden="true">
           <div class="stage__camera" id="camera">
-            <img class="stage__poster" src="0-hero.png" alt="" fetchpriority="high">
+            <picture><source media="(max-width: 820px)" srcset="m/clip-1.webp"><img class="stage__poster" src="0-hero.png" alt="" fetchpriority="high"></picture>
             <video class="stage__video" muted playsinline preload="auto"></video>
             <video class="stage__video" muted playsinline preload="auto"></video>
             <video class="stage__video" muted playsinline preload="auto"></video>
@@ -190,24 +198,46 @@
       
     <header class="sec__head">
       <p class="eyebrow rv"><span class="hairline"></span>Track record</p>
-      <h2 class="sec__title rv">Achievements, <em>clients</em> and credentials</h2>
+      <h2 class="sec__title rv">Achievements and <em>credentials</em></h2>
       
     </header>
-      <ol class="items"><li class="item rv">
-          <span class="item__num">01</span>
-          <h3 class="item__title">Case Studies &amp; Multisite Certifications</h3>
-          <p class="item__desc">Detailed insights into our successful projects, including complex multi-site, multi-standard certifications. See how we drive compliance at scale.</p>
-        </li>
-<li class="item rv">
-          <span class="item__num">02</span>
-          <h3 class="item__title">Client Testimonials</h3>
-          <p class="item__desc">Hear directly from industry leaders like Tata Realty and Gemsons Precision about their experience with VSQC. Proven success from satisfied partners.</p>
-        </li>
-<li class="item rv">
-          <span class="item__num">03</span>
-          <h3 class="item__title">Our Certifications and Accreditation</h3>
-          <p class="item__desc">We are a trusted Consulting Partner with top-tier certification bodies. We hold our own ISO 9001:2026 and ISO 27001:2022 certifications.</p>
-        </li></ol>
+            <div class="aorb-panel rv" data-tilt>
+        <div class="aorb" aria-hidden="true">
+          <div class="aorb__ring aorb__ring--3">
+            <span class="aorb__chip" style="--a:60deg"><span>IATF</span></span>
+            <span class="aorb__chip" style="--a:180deg"><span>SA</span></span>
+            <span class="aorb__chip" style="--a:300deg"><span>TL &amp; AS</span></span>
+          </div>
+          <div class="aorb__ring aorb__ring--2">
+            <span class="aorb__chip aorb__chip--green" style="--a:0deg"><span><b>27</b> industries</span></span>
+            <span class="aorb__chip aorb__chip--green" style="--a:120deg"><span><b>100+</b> sites in parallel</span></span>
+            <span class="aorb__chip aorb__chip--green" style="--a:240deg"><span><b>10+</b> standards at once</span></span>
+          </div>
+          <div class="aorb__ring aorb__ring--1">
+            <span class="aorb__chip aorb__chip--cyan" style="--a:60deg"><span>ISO 9001</span></span>
+            <span class="aorb__chip aorb__chip--cyan" style="--a:300deg"><span>ISO 27001</span></span>
+          </div>
+          <div class="aorb__core">
+            <span class="aorb__pulse"></span>
+            <b data-count="300" data-suffix="+">300+</b>
+            <span>clients certified</span>
+          </div>
+        </div>
+        <div class="aorb__side">
+          <p class="aorb__kicker"><i></i>ISO 9001 · ISO 27001 compliant</p>
+          <a class="aorb__row" href="achievements.html#case-studies">
+            <span class="aorb__n">01</span>
+            <span class="aorb__t"><b>Case Studies &amp; Multisite Certifications</b><span>See how we drive compliance at scale.</span></span>
+            <span class="aorb__go"><svg viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></span>
+          </a>
+          <a class="aorb__row" href="achievements.html#credentials">
+            <span class="aorb__n">02</span>
+            <span class="aorb__t"><b>Our Credentials and Accreditation</b><span>We are partners with all leading global ISO certification agencies.</span></span>
+            <span class="aorb__go"><svg viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></span>
+          </a>
+        </div>
+      </div>
+
       <div class="sec__more rv"><a class="btn btn--line" href="achievements.html">See all achievements <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a></div>
     </section>
     <section class="sec home-sec" id="systemeta">
@@ -216,16 +246,28 @@
       <h2 class="sec__title rv">Your management system, <em>in one place</em></h2>
       <p class="sec__note rv">Systemeta brings audits, documents, KPIs and risk into one place, with AI-based analysis. Clients and employees access it through the VSQC Portal.</p>
     </header>
-      <ol class="items"><li class="item rv">
-          <span class="item__num">01</span>
-          <h3 class="item__title"><a href="systemeta.html#audito">Audito <em>by Systemeta</em></a></h3>
-          <p class="item__desc">Details coming soon.</p>
+      <ul class="duo">
+        <li class="duo__item rv">
+          <a class="duo__card duo__card--audito" href="systemeta.html#audito">
+            <span class="duo__top">
+              <img class="duo__mark" src="assets/systemeta/audito-mark.webp" alt="" width="80" height="80" loading="lazy">
+              <h3 class="duo__name">Audito <em>by Systemeta</em></h3>
+              <span class="duo__go" aria-hidden="true"><svg viewBox="0 0 28 10"><path d="M0 5h26M22 1l4 4-4 4"/></svg></span>
+            </span>
+            <span class="duo__pic" aria-hidden="true"><img src="assets/systemeta/audito-devices.webp" alt="" width="1500" height="891" loading="lazy"></span>
+          </a>
         </li>
-<li class="item rv">
-          <span class="item__num">02</span>
-          <h3 class="item__title"><a href="systemeta.html#erp">ERP <em>by Systemeta</em></a></h3>
-          <p class="item__desc">Details coming soon.</p>
-        </li></ol>
+        <li class="duo__item rv" style="--d: 120ms">
+          <a class="duo__card duo__card--erp" href="systemeta.html#erp">
+            <span class="duo__top">
+              <img class="duo__mark" src="assets/systemeta/erp-mark.webp" alt="" width="52" height="52" loading="lazy">
+              <h3 class="duo__name">ERP <em>by Systemeta</em></h3>
+              <span class="duo__go" aria-hidden="true"><svg viewBox="0 0 28 10"><path d="M0 5h26M22 1l4 4-4 4"/></svg></span>
+            </span>
+            <span class="duo__pic" aria-hidden="true"><img src="assets/systemeta/erp-laptop.webp" alt="" width="1200" height="725" loading="lazy"><img class="duo__phone" src="assets/systemeta/erp-phone.webp" alt="" width="1200" height="725" loading="lazy"></span>
+          </a>
+        </li>
+      </ul>
       <div class="sec__more rv"><a class="btn btn--line" href="systemeta.html">Learn more about Systemeta <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a></div>
     </section>
   <section class="logos home-sec" id="clients" aria-label="Our biggest clients">
@@ -242,16 +284,48 @@
         <ul class="marquee__list" aria-hidden="true"><li class="logo logo--img" title="Amazon"><img src="assets/clients/amazon-com.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Accenture"><img src="assets/clients/accenture-limited.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Grindwell Norton (Saint-Gobain)"><img src="assets/clients/grindwell-norton-saint-gobain.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Abbott"><img src="assets/clients/abbott-pharma.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Suzuki Powertrain India"><img src="assets/clients/suzuki-powertrain-i-ltd.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="ABB"><img src="assets/clients/abb-apms-division.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Fujitsu"><img src="assets/clients/fujitsu-limited.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="HDFC"><img src="assets/clients/hdfc-ltd.png" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="ICICI Bank"><img src="assets/clients/icici-bank-phone-banking.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Mahindra &amp; Mahindra"><img src="assets/clients/mahindra-and-mahindra-ad.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Blackstone"><img src="assets/clients/blackstone-group.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img logo--dark" title="Brookfield"><img src="assets/clients/brookfield-properties.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Royal Bank of Scotland"><img src="assets/clients/royal-bank-of-scotland.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="JLL"><img src="assets/clients/jones-lang-lasalle.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img logo--dark" title="Axis Bank"><img src="assets/clients/axis-bank-limited.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Kotak Mahindra Bank"><img src="assets/clients/kotak-mahindra-bank-cpc.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Tata Power Renewables"><img src="assets/clients/tata-power-renewable-energy-ltd.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Bureau Veritas"><img src="assets/clients/bureau-veritas.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Lupin"><img src="assets/clients/lupin-limited.svg" alt="" loading="eager" decoding="async"></li><li class="logo logo--img" title="Tata Realty"><img src="assets/clients/tata-realty-and-infrastructure-ltd.png" alt="" loading="eager" decoding="async"></li></ul>
       </div>
     </div>
-    <div class="logos__more rv"><a class="btn btn--line" href="clients.html#all-clients">See all 300+ clients <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a></div>
+    <div class="tst tst--home">
+      <h3 class="tst__label rv">What our clients say</h3>
+      <div class="tst__row">
+        <figure class="tst__card rv">
+          <span class="tst__mark" aria-hidden="true">&ldquo;</span>
+          <blockquote class="tst__quote"><p>What truly distinguishes VSQC is its ability to go beyond conventional certification consultancy and work as an extended part of our team&hellip;</p></blockquote>
+          <figcaption class="tst__who"><b>Jagat Ram</b><span>Head &ndash; Operations, L&amp;T Vyoma Data Center</span></figcaption>
+        </figure>
+        <figure class="tst__card rv">
+          <span class="tst__mark" aria-hidden="true">&ldquo;</span>
+          <blockquote class="tst__quote"><p>Their professional, prompt and value added service helped us achieve a million+ safe man hour target for our prestigious Head Office Project at BKC Mumbai.</p></blockquote>
+          <figcaption class="tst__who"><b>Shailendra Faldesai</b><span>Sr. Manager at a Leading Pharmaceutical Company</span></figcaption>
+        </figure>
+        <figure class="tst__card rv">
+          <span class="tst__mark" aria-hidden="true">&ldquo;</span>
+          <blockquote class="tst__quote"><p>&hellip;a seamless and positive experience. From start to finish, he demonstrated a high level of professionalism and deep expertise in RJC standards&hellip;</p></blockquote>
+          <figcaption class="tst__who"><b>Nahshon Dadon</b><span>Managing Director, Sitara Diamond Co., Ltd.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="logos__more rv"><a class="btn btn--line" href="clients.html#all-clients">See all 300+ clients <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a><a class="btn btn--line" href="clients.html#testimonials">Read all testimonials <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a></div>
   </section>
-    <section class="sec sec--split home-sec" id="team">
-      <div>
-    <header class="sec__head">
-      <p class="eyebrow rv"><span class="hairline"></span>Our team</p>
-      <h2 class="sec__title rv">Consulting partner to leading <em>certification bodies</em></h2>
-      
-    </header></div>
-      <div class="sec__more rv"><a class="btn btn--line" href="team.html">Meet the team <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a></div>
+    <section class="sec sec--split home-sec team-strip" id="team">
+      <header class="sec__head">
+        <p class="eyebrow rv"><span class="hairline"></span>Our team</p>
+        <h2 class="sec__title rv">Consulting partner to leading <em>certification bodies</em></h2>
+      </header>
+      <div class="crew rv">
+        <!-- Leadership and management from team.html, then the other 11 people -->
+        <a class="crew__row" href="team.html" tabindex="-1" aria-hidden="true">
+          <span class="crew__p"><b>GM</b><span class="crew__tip"><b>Girish Mathur</b>Group Head</span></span>
+          <span class="crew__p"><b>VM</b><span class="crew__tip"><b>Varun Mathur</b>Managing Director</span></span>
+          <span class="crew__p"><b>NM</b><span class="crew__tip"><b>Naveli Mathur</b>Director HR</span></span>
+          <span class="crew__p"><b>VM</b><span class="crew__tip"><b>Vivaan Mathur</b>Director IT</span></span>
+          <span class="crew__p"><b>AR</b><span class="crew__tip"><b>Archana Rout</b>Manager Projects</span></span>
+          <span class="crew__p"><b>SB</b><span class="crew__tip"><b>Sankesh Baria</b>Manager Accounts and Admin</span></span>
+          <span class="crew__p"><b>RR</b><span class="crew__tip"><b>Rajiv Ranjan</b>Dy Manager Consulting &amp; Projects</span></span>
+          <span class="crew__p"><b>VS</b><span class="crew__tip"><b>Vishal Sharma</b>Asst Manager Consulting &amp; IMS Lead</span></span>
+          <span class="crew__p crew__p--more"><b>+11</b></span>
+        </a>
+        <a class="btn btn--line" href="team.html">Meet the team <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5h26M22 1l4 4-4 4"/></svg></a>
+      </div>
     </section>
     <section class="sec home-sec" id="contact">
       
@@ -318,9 +392,54 @@
     </div>
   </footer>
 
+  <script>
+    /* Arriving at #about / #services: stand there before the first paint (see the script in <head>) */
+    if (document.documentElement.classList.contains('arrive')) (() => {
+      const show = document.querySelector('.showcase');
+      if (location.hash === '#services') {
+        show.dataset.step = 1; show.dataset.theme = 'dark';
+        scrollTo(0, show.offsetTop + document.getElementById('stage').offsetHeight);
+      } else scrollTo(0, document.getElementById('about').getBoundingClientRect().top + scrollY - 80);
+    })();
+  </script>
+  <i id="page-end" hidden></i>
+
   <script>window.VSQC_CONFIG = {"email": "info@vsqc.in", "form_endpoint": "", "portal_customer_url": "", "portal_employee_url": ""};</script>
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="site.js?v=20261222a" defer></script>
-  <script src="main.js?v=20261224j" defer></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer fetchpriority="high"></script>
+  <script src="site.js?v=20261226a" defer fetchpriority="high"></script>
+  <script>
+    /* Achievements: the numbers count up once when they come into view */
+    (() => {
+      const els = document.querySelectorAll('[data-count]');
+      if (!els.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const run = (el) => {
+        const end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now(), ms = 1600;
+        const step = (now) => {
+          const x = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - x, 3);
+          el.textContent = Math.round(end * e) + suf;
+          if (x < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      const io = new IntersectionObserver((list) => list.forEach((en) => {
+        if (en.isIntersecting) { io.unobserve(en.target); run(en.target); }
+      }), { threshold: 0.6 });
+      els.forEach((el) => { el.textContent = '0' + (el.dataset.suffix || ''); io.observe(el); });
+    })();
+    /* Home achievements panel: tilts a little toward the pointer */
+    (() => {
+      const p = document.querySelector("[data-tilt]");
+      if (!p || !matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      p.addEventListener("pointermove", (e) => {
+        const r = p.getBoundingClientRect();
+        p.style.setProperty("--ry", (((e.clientX - r.left) / r.width - 0.5) * 6).toFixed(2) + "deg");
+        p.style.setProperty("--rx", (((e.clientY - r.top) / r.height - 0.5) * -5).toFixed(2) + "deg");
+        p.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+        p.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      });
+      p.addEventListener("pointerleave", () => { p.style.setProperty("--rx", "0deg"); p.style.setProperty("--ry", "0deg"); });
+    })();
+  </script>
+  <script src="main.js?v=20261227d" defer fetchpriority="high"></script>
 </body>
 </html>
