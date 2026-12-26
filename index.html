@@ -9,9 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Serif:opsz,wdth,wght@8..144,75,400&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <!-- Videos only on this computer (localhost): the live link (GitHub Pages) is too slow
-       on our network for them, so there the home page shows text only and loads no video. -->
+  <!-- Home page videos: shown everywhere. To hide them on the live link again (text only),
+       set videosOn to false below; localhost and the Wi-Fi address always show them. -->
   <script>
+    const videosOn = true;
     // Coming from another page's About / Services link: nothing is painted until the page
     // already stands at that section (script at the end of the body), so the hero never flashes by.
     const arrive = location.hash === '#about' || location.hash === '#services';
@@ -19,8 +20,7 @@
       document.documentElement.classList.add('arrive');
       document.write('<link rel="expect" href="#page-end" blocking="render">');
     }
-    // (also at this computer's Wi-Fi address, so a phone on the same Wi-Fi sees the videos)
-    if (/^(localhost|\[::1\]|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)) { if (!arrive) document.write('<link rel="preload" as="image" href="' + (matchMedia('(max-width: 820px)').matches ? 'm/clip-1.webp' : '0-hero.png') + '">'); }
+    if (videosOn || /^(localhost|\[::1\]|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)) { if (!arrive) document.write('<link rel="preload" as="image" href="' + (matchMedia('(max-width: 820px)').matches ? 'm/clip-1.webp' : '0-hero.png') + '">'); }
     else document.documentElement.classList.add('no-video');
   </script>
   <link rel="stylesheet" href="styles.css?v=20261227g">
